@@ -29,7 +29,7 @@ test.describe('navigation and brand', () => {
     await expect(contact).toHaveAttribute('rel', /noopener/);
   });
 
-  test('footer links to Instagram, Threads and Shopee without tracking parameters', async ({ page }) => {
+  test('footer links to Instagram, Threads and WhatsApp only', async ({ page }) => {
     await page.goto('/');
     const footer = page.getByRole('contentinfo');
     await expect(footer.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
@@ -40,15 +40,25 @@ test.describe('navigation and brand', () => {
       'href',
       'https://www.threads.com/@beg_batik'
     );
-    await expect(footer.getByRole('link', { name: 'Shopee' })).toHaveAttribute(
-      'href',
-      'https://shopee.com.my/shop/162336477'
-    );
-    for (const name of ['Instagram', 'Threads', 'Shopee']) {
+    await expect(footer.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+    for (const name of ['Instagram', 'Threads', 'WhatsApp']) {
       await expect(footer.getByRole('link', { name })).toHaveAttribute('rel', /noopener/);
     }
   });
 
+  test('there is no Shopee link, button, icon or mention on any page', async ({ page }) => {
+    for (const path of ['/', '/pre-order', '/ready-stock', '/about']) {
+      await page.goto(path);
+      await expect(page.locator('a[href*="shopee" i]')).toHaveCount(0);
+      const html = await page.content();
+      expect(html.toLowerCase()).not.toContain('shopee');
+    }
+  });
+
+  test('the footer shows Terengganu & Damansara, PJ', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('contentinfo')).toContainText('Terengganu & Damansara, PJ');
+  });
   test('the brand appears as Fat_Rahz Batik in titles and never as FATRAH', async ({ page }) => {
     for (const path of ['/', '/pre-order', '/ready-stock', '/about']) {
       await page.goto(path);

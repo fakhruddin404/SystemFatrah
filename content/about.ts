@@ -1,10 +1,9 @@
 /**
  * Copy for the Our Story (/about) page, in English and Bahasa Melayu.
  *
- * Facts used here are confirmed by the owner: sewing bags since 2014, authentic
- * Terengganu batik, a craft workshop rooted in Terengganu, 100% handmade, suitable
- * for all ages. We do NOT make the batik fabric. Do not add unverified specifics
- * (hardware, stitch types, named people) without confirming them first.
+ * Confirmed facts: making bags and crafts since 2014, working exclusively with batik and
+ * kain pelikat, 100% handmade, suitable for all ages, based in Terengganu & Damansara, PJ.
+ * Do not add unverified specifics (hardware, stitch types, named people) without confirming.
  */
 
 export interface Bilingual {
@@ -26,44 +25,45 @@ export interface AboutStat {
 export const aboutContent = {
   eyebrow: { en: 'Our Story', ms: 'Kisah Kami' },
   headline: {
-    en: 'Sewn in Terengganu, from Terengganu batik.',
-    ms: 'Dijahit di Terengganu, daripada batik Terengganu.',
+    en: 'Batik and kain pelikat, made by hand.',
+    ms: 'Batik dan kain pelikat, dihasilkan dengan tangan.',
   },
   intro: {
-    en: 'Fat_Rahz Batik gives authentic Terengganu batik a modern second life as bags that are practical, elegant and made to be used.',
-    ms: 'Fat_Rahz Batik memberi batik asli Terengganu kehidupan baharu sebagai beg yang praktikal, elegan dan dibuat untuk digunakan.',
+    en: 'Fat_Rahz Batik turns batik and kain pelikat into practical, stylish bags and crafts rooted in local heritage.',
+    ms: 'Fat_Rahz Batik menukar kain batik dan kain pelikat kepada beg dan kraf yang praktikal dan bergaya, berakar umbi dalam warisan tempatan.',
   },
 
   who: {
     title: { en: 'Who we are', ms: 'Siapa kami' },
     paragraphs: [
       {
-        en: 'We are craft-sewers. Since 2014 we have been turning batik cloth into bags, in a workshop rooted in Terengganu.',
-        ms: 'Kami ialah penjahit kraf. Sejak 2014 kami menukar kain batik menjadi beg, di bengkel yang berpusat di Terengganu.',
-      },
-      {
-        en: 'Every bag is 100% handmade, with close attention to detail from the first cut to the final check.',
-        ms: 'Setiap beg 100% buatan tangan, dengan perhatian teliti pada setiap butiran, dari potongan pertama hingga pemeriksaan akhir.',
+        en: 'We have been dedicated bag and craft makers since 2014, working exclusively with batik and kain pelikat. Every piece is 100% handmade with meticulous attention to detail—from the very first cut to the final stitch and inspection.',
+        ms: 'Kami ialah pembuat beg dan kraf sejak 2014, hanya menggunakan kain batik dan kain pelikat. Setiap pembuatan ini 100% hasil daripada tangan kami dengan perhatian begitu teliti pada setiap butiran, dari potongan pertama hingga pemeriksaan akhir.',
       },
     ] satisfies Bilingual[],
   },
 
-  sourcing: {
-    title: { en: 'Honest about the cloth', ms: 'Jujur tentang kainnya' },
-    body: {
-      en: 'We do not make the batik fabric. We choose authentic Terengganu batik and give it a new life as a bag. The batik carries the tradition. The cutting, tailoring and finishing are our craft.',
-      ms: 'Kami tidak menghasilkan kain batik. Kami memilih batik asli Terengganu dan memberinya kehidupan baharu sebagai beg. Batik membawa tradisi. Pemotongan, penjahitan dan kemasan ialah kraf kami.',
+  stats: [
+    { value: { en: '2014', ms: '2014' }, label: { en: 'Making bags and crafts since', ms: 'Membuat beg dan kraf sejak' } },
+    { value: { en: '100%', ms: '100%' }, label: { en: 'Handmade', ms: 'Buatan tangan' } },
+    {
+      value: { en: 'Batik & Kain Pelikat', ms: 'Batik dan Kain Pelikat' },
+      label: { en: 'Our materials', ms: 'Bahan kami' },
     },
-  },
+    {
+      value: { en: 'Terengganu & Damansara, PJ', ms: 'Terengganu & Damansara, PJ' },
+      label: { en: 'Where we work', ms: 'Lokasi kami' },
+    },
+  ] satisfies AboutStat[],
 
   stepsTitle: { en: 'How a bag is made', ms: 'Bagaimana beg dibuat' },
   steps: [
     {
       number: '01',
-      title: { en: 'Choose the batik', ms: 'Pilih batik' },
+      title: { en: 'Choose the cloth', ms: 'Pilih kain' },
       body: {
-        en: 'We pick authentic Terengganu batik for its pattern and colour.',
-        ms: 'Kami memilih batik asli Terengganu kerana corak dan warnanya.',
+        en: 'We pick batik and kain pelikat for their pattern and colour.',
+        ms: 'Kami memilih kain batik dan kain pelikat kerana corak dan warnanya.',
       },
     },
     {
@@ -100,19 +100,13 @@ export const aboutContent = {
     },
   },
 
-  stats: [
-    { value: { en: '2014', ms: '2014' }, label: { en: 'Sewing bags since', ms: 'Menjahit beg sejak' } },
-    { value: { en: '100%', ms: '100%' }, label: { en: 'Handmade', ms: 'Buatan tangan' } },
-    { value: { en: 'Terengganu', ms: 'Terengganu' }, label: { en: 'Where our craft is rooted', ms: 'Tempat kraf kami berakar' } },
-  ] satisfies AboutStat[],
-
   buy: {
     title: { en: 'Two ways to buy', ms: 'Dua cara untuk membeli' },
     ready: {
       title: { en: 'Ready Stock', ms: 'Stok Sedia Ada' },
       body: {
-        en: 'One-of-a-kind bags, each with its own batik pattern. Pick the exact bag you love.',
-        ms: 'Beg satu-satunya, setiap satu dengan corak batik tersendiri. Pilih beg yang betul-betul anda suka.',
+        en: 'One-of-a-kind bags, each with its own pattern. Pick the exact bag you love.',
+        ms: 'Beg satu-satunya, setiap satu dengan corak tersendiri. Pilih beg yang betul-betul anda suka.',
       },
       cta: { en: 'Shop Ready Stock', ms: 'Beli Stok Sedia Ada' },
     },
@@ -129,8 +123,8 @@ export const aboutContent = {
   find: {
     title: { en: 'Find us', ms: 'Hubungi kami' },
     body: {
-      en: 'Message us on WhatsApp to order, or follow along on Instagram and Threads. We are also on Shopee.',
-      ms: 'Mesej kami di WhatsApp untuk membuat pesanan, atau ikuti kami di Instagram dan Threads. Kami juga ada di Shopee.',
+      en: 'Message us on WhatsApp to order, or follow along on Instagram and Threads.',
+      ms: 'Mesej kami di WhatsApp untuk membuat pesanan, atau ikuti kami di Instagram dan Threads.',
     },
   },
 };

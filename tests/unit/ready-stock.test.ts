@@ -12,7 +12,12 @@ function makeRow(overrides: Partial<ReadyStockRow> = {}): ReadyStockRow {
     price_myr: 180,
     size_label: 'Medium',
     image_url: 'https://res.cloudinary.com/demo/image/upload/a.jpg',
-    cloudinary_public_id: 'fat-rahz/production/a',
+    image_urls: [
+      'https://res.cloudinary.com/demo/image/upload/a.jpg',
+      'https://res.cloudinary.com/demo/image/upload/b.jpg',
+    ],
+    cloudinary_public_id: null,
+    cloudinary_public_ids: ['fat-rahz/production/a'],
     status: 'available',
     sold_at: null,
     sort_order: 0,
@@ -33,6 +38,10 @@ describe('mapRowToReadyStockItem', () => {
       price: 'RM 180',
       priceMyr: 180,
       sizeLabel: 'Medium',
+      imageUrls: [
+        'https://res.cloudinary.com/demo/image/upload/a.jpg',
+        'https://res.cloudinary.com/demo/image/upload/b.jpg',
+      ],
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/a.jpg',
     });
   });
@@ -47,8 +56,22 @@ describe('mapRowToReadyStockItem', () => {
     const item = mapRowToReadyStockItem(makeRow());
     expect(item).not.toHaveProperty('cloudinary_public_id');
     expect(item).not.toHaveProperty('cloudinaryPublicId');
+    expect(item).not.toHaveProperty('cloudinaryPublicIds');
+    expect(item).not.toHaveProperty('cloudinary_public_ids');
     expect(item).not.toHaveProperty('status');
     expect(item).not.toHaveProperty('soldAt');
+  });
+
+  it('keeps photos in order with the first as the cover', () => {
+    const item = mapRowToReadyStockItem(makeRow({ image_urls: ['https://x/2.jpg', 'https://x/1.jpg', 'https://x/3.jpg'] }));
+    expect(item.imageUrls).toEqual(['https://x/2.jpg', 'https://x/1.jpg', 'https://x/3.jpg']);
+    expect(item.imageUrl).toBe('https://x/2.jpg');
+  });
+
+  it('falls back to the legacy image_url when image_urls is empty', () => {
+    const item = mapRowToReadyStockItem(makeRow({ image_urls: [], image_url: 'https://x/legacy.jpg' }));
+    expect(item.imageUrls).toEqual(['https://x/legacy.jpg']);
+    expect(item.imageUrl).toBe('https://x/legacy.jpg');
   });
 
   it('accepts price_myr delivered as a numeric string', () => {

@@ -31,6 +31,15 @@ describe.skipIf(!hasEnv)('ready stock data access (Supabase)', () => {
     expect(items.map((i) => i.id).sort()).toEqual((data ?? []).map((r) => r.id).sort());
   });
 
+  it('every available bag has an ordered list of at least one photo, and the cover is the first', async () => {
+    const items = await fetchReadyStock();
+    for (const item of items) {
+      expect(item.imageUrls.length).toBeGreaterThanOrEqual(1);
+      expect(item.imageUrls.length).toBeLessThanOrEqual(10);
+      expect(item.imageUrl).toBe(item.imageUrls[0]);
+    }
+  });
+
   it('the public cannot see sold bags at all', async () => {
     const { data, error } = await createAnonClient()
       .from('ready_stock_items')

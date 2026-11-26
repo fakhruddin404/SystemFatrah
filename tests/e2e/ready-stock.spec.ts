@@ -69,6 +69,10 @@ test.describe('ready stock', () => {
     expect(text).toContain('Ready stock (one-of-a-kind)');
     expect(text).toContain('Delivery fee will be confirmed on WhatsApp.');
     expect(text).not.toContain('allow 2–4 weeks');
+    // The item's cover photo link sits on its own line under the item.
+    const lines = text.split('\n');
+    const at = lines.findIndex((l) => l.includes(`[${code}]`));
+    expect(lines[at + 1]).toMatch(/^ {2}https?:\/\//);
   });
 
   test('a sold or unknown code shows a friendly page that links back', async ({ page }) => {

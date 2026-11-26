@@ -10,6 +10,7 @@ import { priceLabel } from '@/lib/pricing';
 import { useWhatsAppCheckout } from '@/hooks/useWhatsAppCheckout';
 import QuantityStepper from '@/components/QuantityStepper';
 import SizeSelector from '@/components/SizeSelector';
+import WarningIcon from '@/components/WarningIcon';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 
 /** Purchase controls for a pre-order product: price, optional size, quantity, cart and WhatsApp. */
@@ -36,7 +37,7 @@ export default function ProductPurchasePanel({ product }: { product: Product }) 
 
   return (
     <div className="space-y-5">
-      <div className="text-2xl font-serif text-ink" data-testid="product-price">
+      <div className="text-2xl font-serif text-midnight" data-testid="product-price">
         {size || !needsSize ? formatMyr(unitPrice) : priceLabel(product, lang)}
       </div>
 
@@ -45,7 +46,8 @@ export default function ProductPurchasePanel({ product }: { product: Product }) 
       <QuantityStepper value={qty} onChange={setQty} />
 
       {needsSize && !size ? (
-        <p role="status" className="text-sm text-maroon">
+        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-midnight">
+          <WarningIcon className="h-4 w-4 flex-none" />
           {lang === 'en' ? 'Please choose a size.' : 'Sila pilih saiz.'}
         </p>
       ) : null}
@@ -54,14 +56,14 @@ export default function ProductPurchasePanel({ product }: { product: Product }) 
         <button
           onClick={handleAddToCart}
           disabled={!canOrder}
-          className="flex-1 bg-maroon text-warm-white font-medium py-3.5 px-6 hover:bg-maroon-deep transition-colors text-sm tracking-wide disabled:bg-ink-soft disabled:cursor-not-allowed"
+          className="flex-1 bg-deep text-mist font-medium py-3.5 px-6 hover:bg-dusk transition-colors text-sm tracking-wide disabled:bg-steel disabled:cursor-not-allowed"
         >
           {lang === 'en' ? '+ Add to Cart' : '+ Tambah ke Troli'}
         </button>
         <button
           onClick={handleWhatsApp}
           disabled={!canOrder}
-          className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] text-white font-medium py-3.5 px-6 hover:bg-[#1ebe5d] transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 flex items-center justify-center gap-2 bg-deep text-mist font-medium py-3.5 px-6 hover:bg-dusk transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <WhatsAppIcon />
           {lang === 'en' ? 'Order via WhatsApp' : 'Pesan via WhatsApp'}

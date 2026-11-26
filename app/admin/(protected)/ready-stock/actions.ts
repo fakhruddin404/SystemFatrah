@@ -11,7 +11,8 @@ import {
   formDataToObject,
   parseInput,
 } from '@/lib/admin/schemas';
-import { destroyCloudinaryAsset } from '@/lib/cloudinary-server';
+import { removedPublicIds } from '@/lib/admin/gallery';
+import { destroyCloudinaryAssets } from '@/lib/cloudinary-server';
 
 const SAVE_FAILED = 'Could not save the bag. Please try again.';
 
@@ -32,8 +33,8 @@ export async function createReadyStock(
     description_ms: d.descriptionMs,
     price_myr: d.priceMyr,
     size_label: d.sizeLabel,
-    image_url: d.imageUrl,
-    cloudinary_public_id: d.cloudinaryPublicId,
+    image_urls: d.imageUrls,
+    cloudinary_public_ids: d.cloudinaryPublicIds,
     status: d.status,
   });
   if (error) {
@@ -62,7 +63,7 @@ export async function updateReadyStock(
 
   const { data: existing, error: readError } = await admin.supabase
     .from('ready_stock_items')
-    .select('cloudinary_public_id')
+    .select('cloudinary_public_ids')
     .eq('id', id)
     .maybeSingle();
   if (readError || !existing) {
@@ -78,8 +79,8 @@ export async function updateReadyStock(
       description_ms: d.descriptionMs,
       price_myr: d.priceMyr,
       size_label: d.sizeLabel,
-      image_url: d.imageUrl,
-      cloudinary_public_id: d.cloudinaryPublicId,
+      image_urls: d.imageUrls,
+      cloudinary_public_ids: d.cloudinaryPublicIds,
       status: d.status,
     })
     .eq('id', id);
@@ -88,10 +89,8 @@ export async function updateReadyStock(
     return { error: SAVE_FAILED };
   }
 
-  // The image was replaced: remove the previous uploaded asset.
-  if (existing.cloudinary_public_id && existing.cloudinary_public_id !== d.cloudinaryPublicId) {
-    await destroyCloudinaryAsset(existing.cloudinary_public_id);
-  }
+  // Photos that were removed in this edit: delete their uploaded files (never the ones still in use).
+  await destroyCloudinaryAssets(removedPublicIds(existing.cloudinary_public_ids ?? [], d.cloudinaryPublicIds));
 
   revalidateReadyStock();
   redirect('/admin/ready-stock');
@@ -134,7 +133,7 @@ export async function deleteReadyStock(
 
   const { data: existing } = await admin.supabase
     .from('ready_stock_items')
-    .select('cloudinary_public_id')
+    .select('cloudinary_public_ids')
     .eq('id', id)
     .maybeSingle();
 
@@ -145,7 +144,7 @@ export async function deleteReadyStock(
   }
 
   // Best effort: a Cloudinary failure never undoes the delete.
-  await destroyCloudinaryAsset(existing?.cloudinary_public_id);
+  await destroyCloudinaryAssets(existing?.cloudinary_public_ids ?? []);
 
   revalidateReadyStock();
   return { ok: true };

@@ -19,7 +19,7 @@ export default async function ReadyStockPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-sand">
+      <main className="min-h-screen bg-mist">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-10 py-12 lg:py-16">
           <ReadyStockCatalog items={items} />
         </div>

@@ -9,11 +9,13 @@ import {
 } from '@/lib/admin/schemas';
 
 const IMG = 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg';
+const IMG2 = 'https://res.cloudinary.com/demo/image/upload/v1/fat-rahz/production/b.jpg';
+const photos = (...urls: string[]) => JSON.stringify(urls);
 
 const validBag = {
   name: ' Pesisir Sling ',
   priceMyr: '180',
-  imageUrl: IMG,
+  imageUrls: photos(IMG),
 };
 
 describe('ReadyStockInput', () => {
@@ -27,8 +29,8 @@ describe('ReadyStockInput', () => {
       descriptionMs: null,
       priceMyr: 180,
       sizeLabel: null,
-      imageUrl: IMG,
-      cloudinaryPublicId: null,
+      imageUrls: [IMG],
+      cloudinaryPublicIds: [],
       status: 'available',
     });
   });
@@ -50,7 +52,7 @@ describe('ReadyStockInput', () => {
   });
 
   it('accepts any https image host (pasted links)', () => {
-    expect(parseInput(ReadyStockInput, { ...validBag, imageUrl: 'https://example.com/pic.jpg' }).ok).toBe(true);
+    expect(parseInput(ReadyStockInput, { ...validBag, imageUrls: photos('https://example.com/pic.jpg') }).ok).toBe(true);
   });
 
   it.each([
@@ -61,10 +63,14 @@ describe('ReadyStockInput', () => {
     ['priceMyr', { priceMyr: '12.345' }],
     ['priceMyr', { priceMyr: 'abc' }],
     ['priceMyr', { priceMyr: '1e3' }],
-    ['imageUrl', { imageUrl: '' }],
-    ['imageUrl', { imageUrl: 'http://example.com/a.jpg' }],
-    ['imageUrl', { imageUrl: 'javascript:alert(1)' }],
-    ['imageUrl', { imageUrl: 'not a url' }],
+    ['imageUrls', { imageUrls: '' }],
+    ['imageUrls', { imageUrls: '[]' }],
+    ['imageUrls', { imageUrls: '{not json' }],
+    ['imageUrls', { imageUrls: photos('http://example.com/a.jpg') }],
+    ['imageUrls', { imageUrls: photos('javascript:alert(1)') }],
+    ['imageUrls', { imageUrls: photos('not a url') }],
+    ['imageUrls', { imageUrls: photos(IMG, IMG) }],
+    ['imageUrls', { imageUrls: photos(...Array.from({ length: 11 }, (_, i) => `https://example.com/${i}.jpg`)) }],
     ['status', { status: 'reserved' }],
     ['sizeLabel', { sizeLabel: 'x'.repeat(41) }],
   ])('rejects invalid %s', (field, override) => {
@@ -73,20 +79,81 @@ describe('ReadyStockInput', () => {
     if (!result.ok) expect(Object.keys(result.fieldErrors)).toContain(field);
   });
 
-  it('requires an uploaded image to be a Cloudinary URL', () => {
-    const bad = parseInput(ReadyStockInput, {
-      ...validBag,
-      imageUrl: 'https://example.com/a.jpg',
-      cloudinaryPublicId: 'fat-rahz/production/abc',
+  describe('several photos', () => {
+    it('keeps the order, so the first photo is the cover', () => {
+      const result = parseInput(ReadyStockInput, { ...validBag, imageUrls: photos(IMG2, IMG, 'https://example.com/c.jpg') });
+      expect(result.ok && result.data.imageUrls).toEqual([IMG2, IMG, 'https://example.com/c.jpg']);
     });
-    expect(bad.ok).toBe(false);
-    if (!bad.ok) expect(bad.fieldErrors.imageUrl).toMatch(/Cloudinary/);
 
-    const good = parseInput(ReadyStockInput, { ...validBag, cloudinaryPublicId: 'fat-rahz/production/abc' });
-    expect(good.ok).toBe(true);
+    it('accepts exactly ten photos', () => {
+      const ten = Array.from({ length: 10 }, (_, i) => `https://example.com/${i}.jpg`);
+      expect(parseInput(ReadyStockInput, { ...validBag, imageUrls: photos(...ten) }).ok).toBe(true);
+    });
+
+    it('reports a clear message when there are no photos', () => {
+      const result = parseInput(ReadyStockInput, { ...validBag, imageUrls: '[]' });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.fieldErrors.imageUrls).toBe('Add at least one photo');
+    });
+
+    it('reports a clear message for too many photos', () => {
+      const eleven = Array.from({ length: 11 }, (_, i) => `https://example.com/${i}.jpg`);
+      const result = parseInput(ReadyStockInput, { ...validBag, imageUrls: photos(...eleven) });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.fieldErrors.imageUrls).toMatch(/10 photos or fewer/);
+    });
+
+    it('trims whitespace around each link', () => {
+      const result = parseInput(ReadyStockInput, { ...validBag, imageUrls: JSON.stringify([`  ${IMG}  `]) });
+      expect(result.ok && result.data.imageUrls).toEqual([IMG]);
+    });
+
+    it('rejects non-string entries', () => {
+      expect(parseInput(ReadyStockInput, { ...validBag, imageUrls: JSON.stringify([IMG, 42, null]) }).ok).toBe(false);
+      expect(parseInput(ReadyStockInput, { ...validBag, imageUrls: JSON.stringify({ url: IMG }) }).ok).toBe(false);
+    });
+  });
+
+  describe('uploaded photos', () => {
+    it('accepts ids that match a Cloudinary link in the list', () => {
+      const result = parseInput(ReadyStockInput, {
+        ...validBag,
+        imageUrls: photos(IMG, IMG2),
+        cloudinaryPublicIds: JSON.stringify(['fat-rahz/production/b']),
+      });
+      expect(result.ok && result.data.cloudinaryPublicIds).toEqual(['fat-rahz/production/b']);
+    });
+
+    it('rejects an uploaded id that matches no photo in the list', () => {
+      const result = parseInput(ReadyStockInput, {
+        ...validBag,
+        imageUrls: photos(IMG),
+        cloudinaryPublicIds: JSON.stringify(['fat-rahz/production/not-there']),
+      });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.fieldErrors.imageUrls).toMatch(/Cloudinary/);
+    });
+
+    it('rejects an uploaded id whose photo is not a Cloudinary link', () => {
+      const result = parseInput(ReadyStockInput, {
+        ...validBag,
+        imageUrls: photos('https://example.com/fat-rahz/production/b.jpg'),
+        cloudinaryPublicIds: JSON.stringify(['fat-rahz/production/b']),
+      });
+      expect(result.ok).toBe(false);
+    });
+
+    it('treats pasted links as having no uploaded ids by default', () => {
+      const result = parseInput(ReadyStockInput, { ...validBag, imageUrls: photos(IMG, 'https://example.com/b.jpg') });
+      expect(result.ok && result.data.cloudinaryPublicIds).toEqual([]);
+    });
+
+    it('rejects malformed or oversized id lists', () => {
+      expect(parseInput(ReadyStockInput, { ...validBag, cloudinaryPublicIds: '{nope' }).ok).toBe(false);
+      expect(parseInput(ReadyStockInput, { ...validBag, cloudinaryPublicIds: JSON.stringify(['']) }).ok).toBe(false);
+    });
   });
 });
-
 describe('ProductInput', () => {
   const validProduct = {
     id: 'senja-tote',
@@ -94,7 +161,7 @@ describe('ProductInput', () => {
     descriptionEn: 'English',
     descriptionMs: 'Melayu',
     priceMyr: '480',
-    imageUrl: IMG,
+    imageUrls: photos(IMG),
   };
 
   it('accepts a minimal product and applies defaults', () => {
@@ -111,7 +178,8 @@ describe('ProductInput', () => {
       isPublished: false,
       details: null,
       sizes: [],
-      cloudinaryPublicId: null,
+      imageUrls: [IMG],
+      cloudinaryPublicIds: [],
     });
   });
 
@@ -228,11 +296,11 @@ describe('form helpers', () => {
   });
 
   it('reports the first message and the first issue per field', () => {
-    const result = parseInput(ReadyStockInput, { name: '', priceMyr: '', imageUrl: '' });
+    const result = parseInput(ReadyStockInput, { name: '', priceMyr: '' });
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error).toBeTruthy();
-      expect(Object.keys(result.fieldErrors).sort()).toEqual(['imageUrl', 'name', 'priceMyr']);
+      expect(Object.keys(result.fieldErrors).sort()).toEqual(['imageUrls', 'name', 'priceMyr']);
     }
   });
 });

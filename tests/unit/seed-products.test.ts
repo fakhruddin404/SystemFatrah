@@ -30,7 +30,8 @@ describe('seedProducts', () => {
     expect(rows.map((r) => r.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5']);
     expect(rows[0]).toHaveProperty('description_en');
     expect(rows[0]).toHaveProperty('grid_class');
-    expect(rows[0]).toHaveProperty('image_url');
+    expect(rows[0]).toHaveProperty('image_urls');
+    expect(rows[0].image_urls).toHaveLength(1);
     expect(rows[0]).not.toHaveProperty('descriptionEn');
   });
 

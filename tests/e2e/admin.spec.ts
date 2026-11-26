@@ -68,10 +68,25 @@ test.describe.serial('admin ready-stock lifecycle', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
   });
 
-  test('add a bag by pasting an image link, see it on the public site', async ({ page }) => {
+  test('add a bag with several photos, reorder them, and see it on the public site', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/ready-stock/new');
-    await page.getByLabel('Image URL').fill('https://res.cloudinary.com/demo/image/upload/sample.jpg');
+    await page
+      .getByLabel('Image links')
+      .fill(
+        'https://res.cloudinary.com/demo/image/upload/sample.jpg\nhttps://res.cloudinary.com/demo/image/upload/balloons.jpg\nhttp://insecure.example/skipped.jpg'
+      );
+    await page.getByRole('button', { name: 'Add links' }).click();
+    await expect(page.getByTestId('photo-total')).toHaveText('2 of 10');
+    await expect(page.getByText('1 not a valid https:// link')).toBeVisible();
+
+    // Make the second photo the cover.
+    await page.getByRole('button', { name: 'Make photo 2 the cover' }).click();
+    await expect(page.getByRole('listitem', { name: /Photo 1 of 2, cover/ }).locator('img')).toHaveAttribute(
+      'src',
+      /balloons\.jpg/
+    );
+
     await page.getByLabel('Name').fill(bagName);
     await page.getByLabel('Price (RM)').fill('123.50');
     await page.getByLabel('Size').fill('Medium');
@@ -79,12 +94,18 @@ test.describe.serial('admin ready-stock lifecycle', () => {
 
     await expect(page).toHaveURL(/\/admin\/ready-stock$/);
     await expect(page.getByText(bagName)).toBeVisible();
+    await expect(page.locator('li', { hasText: bagName })).toContainText('2 photos');
 
     await expect
       .poll(async () => (await page.request.get('/ready-stock')).text(), { timeout: 30_000 })
       .toContain(bagName);
-  });
 
+    // The public card shows the photo-count indicator, and the cover is the one we chose.
+    await page.goto('/ready-stock');
+    const card = page.locator('div.group', { has: page.getByRole('heading', { name: bagName }) });
+    await expect(card.getByTestId('photo-count')).toHaveAttribute('aria-label', '2 photos');
+    await expect(card.locator('img').first()).toHaveAttribute('src', /balloons\.jpg/);
+  });
   test('marking it sold hides it from the public site straight away', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/ready-stock');

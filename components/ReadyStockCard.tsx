@@ -25,12 +25,13 @@ export default function ReadyStockCard({ item }: { item: ReadyStockItem }) {
       description={readyStockSubtitle(item, lang)}
       price={item.price}
       badge="ready"
+      imageCount={item.imageUrls.length}
       aspectClass="aspect-[4/5]"
     >
       <button
         onClick={() => addReadyStock(item)}
         disabled={inCart}
-        className="bg-maroon text-warm-white font-medium text-sm py-2 px-6 transition-colors hover:bg-maroon-deep disabled:bg-ink-soft disabled:cursor-not-allowed"
+        className="bg-deep text-mist font-medium text-sm py-2 px-6 transition-colors hover:bg-dusk disabled:bg-steel disabled:cursor-not-allowed"
       >
         {inCart
           ? lang === 'en' ? 'In your cart' : 'Dalam troli'

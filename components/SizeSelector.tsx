@@ -18,7 +18,7 @@ export default function SizeSelector({
 
   return (
     <div className="flex items-start gap-4">
-      <span id="size-label" className="text-sm font-medium text-ink-soft w-16 pt-2.5">
+      <span id="size-label" className="text-sm font-medium text-steel w-16 pt-2.5">
         {lang === 'en' ? 'Size' : 'Saiz'}
       </span>
       <div role="radiogroup" aria-labelledby="size-label" className="flex flex-wrap gap-2">
@@ -34,8 +34,8 @@ export default function SizeSelector({
               onClick={() => onSelect(size)}
               className={`min-w-[64px] px-4 py-2.5 text-sm font-medium border transition-colors ${
                 selected
-                  ? 'bg-ink text-warm-white border-ink'
-                  : 'bg-transparent text-ink border-ink/40 hover:border-ink'
+                  ? 'bg-deep text-mist border-deep'
+                  : 'bg-transparent text-midnight border-steel hover:border-silver'
               }`}
             >
               {size.label}

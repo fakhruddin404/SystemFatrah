@@ -66,9 +66,11 @@ Do staging first, verify, then repeat for production.
 
 - [ ] Back up the project (Dashboard → Database → Backups).
 - [ ] Apply, in order, the files in `supabase/migrations/`:
-  `20261109000100_products_pricing_sizes.sql`, `20261109000200_ready_stock_items.sql`, `20261109000300_admin_users.sql`.
+  `20261109000100_products_pricing_sizes.sql`, `20261109000200_ready_stock_items.sql`, `20261109000300_admin_users.sql`, `20261114000100_multiple_images.sql`.
+  The last one adds `image_urls` and `cloudinary_public_ids` to `products` and `ready_stock_items` (photo list, first photo is the cover), backfills them from the old single image, and keeps the old `image_url` equal to the first photo with a trigger. **Apply it to staging, verify, then to production, before merging to `main`.**
 - [ ] Run `notify pgrst, 'reload schema';` in the SQL editor.
 - [ ] Spot-check: `select id, price, price_myr from products;` (every `price_myr` is filled in).
+- [ ] Spot-check photos: `select id, image_url, image_urls from ready_stock_items;` (`image_urls` has at least one entry and its first entry equals `image_url`).
 - [ ] Regenerate types if the schema changed: `supabase gen types typescript --linked > lib/supabase/database.types.ts`.
 
 **2. Admin access (in each project)**
@@ -87,12 +89,29 @@ Do staging first, verify, then repeat for production.
 - [ ] Deploy the new code (merge to `main` for production; open a PR for a preview).
 - [ ] Check the homepage, `/pre-order`, `/ready-stock`, `/about`, a product page, and `/craft` redirecting to `/about`.
 - [ ] Sign in at `/admin/login`, add a ready-stock bag, see it on `/ready-stock`, mark it sold, confirm it disappears, delete it.
-- [ ] Upload an image from the admin and confirm it appears under the right Cloudinary folder (`fat-rahz/production` on prod).
+- [ ] Open a bag in the admin, add two or three photos (paste links, or upload files), reorder them with the arrows, make a different photo the cover, save, and confirm the public card shows the new cover with a photo-count badge and the detail page shows every photo.
+- [ ] Upload an image from the admin and confirm it appears under the right Cloudinary folder (`fat-rahz/production` on prod). Remove an uploaded photo, save, and confirm the file is gone from Cloudinary.
 
 **5. Final cleanup migration (only after step 4 passes on that project)**
 
 - [ ] Move `supabase/deferred/20261109000400_drop_products_price.sql` into `supabase/migrations/` and apply it. It drops the legacy `products.price` text column; the new code reads only `price_myr`. Applying it *before* the new code is live would break the old deployment, which is why it is kept out of `migrations/`.
 - [ ] Remove the now-unused `price` field from `lib/supabase/database.types.ts` (regenerate types).
+
+**6. Final cleanup migration for photos (only after step 4 passes on that project)**
+
+- [ ] Move `supabase/deferred/20261114000200_drop_single_image_columns.sql` into `supabase/migrations/` and apply it. It drops the trigger and the legacy `image_url` and `cloudinary_public_id` columns. Applying it *before* the new code is live would break the old deployment, which is why it is kept out of `migrations/`.
+- [ ] Afterwards regenerate `lib/supabase/database.types.ts` and remove the `image_url` fallback in `lib/images.ts` (it only exists so the code works if it is deployed before the migration).
+
+## Admin photo limits
+
+- Up to **10 photos** per product or bag; the first is the cover (cards, the Showcase, the cart and the WhatsApp message use it).
+- Uploads accept **JPG, PNG or WebP up to 8 MB** each. Pasted links must be direct `https://` image links.
+- The same link cannot be added twice to one item. When two photos come from the same Cloudinary file, vary a transformation segment (for example `/w_1200/` and `/w_800/`) so the links differ.
+- Uploaded files are deleted from Cloudinary when they are removed from an item and the item is saved, or when the item is deleted. Pasted links are never deleted.
+
+## Theme
+
+The storefront uses a fixed six-colour palette (Midnight, Deep Slate, Muted Slate, Steel Grey, Cool Silver, Light Mist). It is defined in `app/globals.css` and read by `tailwind.config.ts`, so it needs **no environment variable** and no deployment setting. The admin area additionally uses one red for Delete buttons and error messages.
 
 ## Production deploy
 

@@ -8,19 +8,19 @@ import ReadyStockCard from '@/components/ReadyStockCard';
 
 function CatalogHeader({ eyebrow, title, intro }: { eyebrow: string; title: string; intro: string }) {
   return (
-    <div className="mb-10 lg:mb-14 pb-8 border-b border-ink">
-      <p className="text-xs font-semibold tracking-[0.12em] text-maroon uppercase mb-4">{eyebrow}</p>
+    <div className="mb-10 lg:mb-14 pb-8 border-b border-midnight">
+      <p className="text-xs font-semibold tracking-[0.12em] text-deep uppercase mb-4">{eyebrow}</p>
       <h1 className="font-serif text-[clamp(34px,4.5vw,56px)] font-medium leading-[1.08] mb-4">{title}</h1>
-      <p className="text-ink-soft text-[16px] max-w-2xl">{intro}</p>
+      <p className="text-steel text-[16px] max-w-2xl">{intro}</p>
     </div>
   );
 }
 
 function EmptyState({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="border border-ink bg-warm-white p-12 text-center">
+    <div className="border border-silver bg-mist p-12 text-center">
       <p className="font-serif text-xl mb-2">{title}</p>
-      <p className="text-ink-soft text-[15px]">{hint}</p>
+      <p className="text-steel text-[15px]">{hint}</p>
     </div>
   );
 }

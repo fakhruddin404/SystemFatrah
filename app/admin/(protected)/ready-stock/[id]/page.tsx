@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/admin/auth';
 import ReadyStockForm from '@/components/admin/ReadyStockForm';
+import { pairImages } from '@/lib/admin/gallery';
+import { resolveImageUrls } from '@/lib/images';
 
 export default async function EditReadyStockPage({ params }: { params: { id: string } }) {
   if (!z.uuid().safeParse(params.id).success) notFound();
@@ -26,8 +28,7 @@ export default async function EditReadyStockPage({ params }: { params: { id: str
           descriptionMs: row.description_ms ?? '',
           priceMyr: Number(row.price_myr),
           sizeLabel: row.size_label ?? '',
-          imageUrl: row.image_url,
-          cloudinaryPublicId: row.cloudinary_public_id ?? '',
+          images: pairImages(resolveImageUrls(row), row.cloudinary_public_ids ?? []),
           status: row.status === 'sold' ? 'sold' : 'available',
         }}
       />

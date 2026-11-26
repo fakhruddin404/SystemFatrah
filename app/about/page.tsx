@@ -6,7 +6,7 @@ import AboutContent from '@/components/AboutContent';
 export const metadata: Metadata = {
   title: 'Our Story',
   description:
-    'Fat_Rahz Batik turns authentic Terengganu batik into modern, elegant bags. 100% handmade, sewn in Terengganu since 2014.',
+    'Bag and craft makers since 2014, working exclusively with batik and kain pelikat. 100% handmade in Terengganu & Damansara, PJ.',
 };
 
 export default function AboutPage() {

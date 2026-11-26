@@ -15,6 +15,11 @@ export const product: Product = {
   bg: '#8B3A3A',
   gridClass: 'col-span-1 lg:col-span-3',
   aspectClass: 'aspect-[4/5]',
+  imageUrls: [
+    'https://res.cloudinary.com/demo/image/upload/p1.jpg',
+    'https://res.cloudinary.com/demo/image/upload/p1-side.jpg',
+    'https://res.cloudinary.com/demo/image/upload/p1-inside.jpg',
+  ],
   imageUrl: 'https://res.cloudinary.com/demo/image/upload/p1.jpg',
   details: null,
   sizes: [],
@@ -39,6 +44,10 @@ export const readyItem: ReadyStockItem = {
   price: 'RM 180',
   priceMyr: 180,
   sizeLabel: 'Medium',
+  imageUrls: [
+    'https://res.cloudinary.com/demo/image/upload/rs42.jpg',
+    'https://res.cloudinary.com/demo/image/upload/rs42-back.jpg',
+  ],
   imageUrl: 'https://res.cloudinary.com/demo/image/upload/rs42.jpg',
 };
 
@@ -50,4 +59,6 @@ export const readyItemOneSize: ReadyStockItem = {
   priceMyr: 90,
   price: 'RM 90',
   sizeLabel: null,
+  imageUrls: ['https://res.cloudinary.com/demo/image/upload/rs43.jpg'],
+  imageUrl: 'https://res.cloudinary.com/demo/image/upload/rs43.jpg',
 };

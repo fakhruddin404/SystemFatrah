@@ -158,8 +158,15 @@ test.describe('language toggle', () => {
     // (Cards for products with sizes have no quick add, so this needs a one-size product.)
     const addButtons = page.locator('#collection').getByRole('button', { name: '+ Add to Cart' });
     test.skip((await addButtons.count()) === 0, 'No one-size pre-order products rendered; cannot populate cart');
-    // The button lives in a hover overlay; force the click.
-    await addButtons.first().click({ force: true });
+    // The button lives in a hover overlay that only takes clicks on hover-capable devices, so hover the
+    // card first (as a visitor would). Wait for the scroll-reveal animation to finish so it is not moving.
+    const addButton = addButtons.first();
+    const card = addButton.locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' group ')][1]");
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveClass(/!opacity-100/);
+    await page.waitForTimeout(800);
+    await card.hover();
+    await addButton.click();
 
     // addItem opens the drawer itself.
     const drawer = page.getByRole('complementary', { name: 'Shopping cart' });

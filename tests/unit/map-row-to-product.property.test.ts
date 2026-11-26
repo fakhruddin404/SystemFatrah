@@ -30,9 +30,11 @@ const rowArb: fc.Arbitrary<ProductRowWithSizes> = fc.record({
   grid_class: text,
   aspect_class: text,
   image_url: text,
+  image_urls: fc.array(text, { maxLength: 10 }),
   is_published: fc.boolean(),
   details: fc.constant(null),
   cloudinary_public_id: fc.option(text, { nil: null }),
+  cloudinary_public_ids: fc.array(text, { maxLength: 3 }),
   sort_order: fc.integer(),
   created_at: text,
   updated_at: text,
@@ -48,6 +50,7 @@ const PRODUCT_KEYS = [
   'gridClass',
   'id',
   'imageUrl',
+  'imageUrls',
   'name',
   'price',
   'priceMyr',
@@ -71,7 +74,12 @@ describe('Property 1: mapRowToProduct contract stability', () => {
         expect(p.bg).toBe(row.bg);
         expect(p.gridClass).toBe(row.grid_class);
         expect(p.aspectClass).toBe(row.aspect_class);
-        expect(p.imageUrl).toBe(row.image_url);
+
+        // Images: non-blank entries in their original order; legacy column only as a fallback.
+        const nonBlank = row.image_urls.filter((u) => u.trim() !== '');
+        const expected = nonBlank.length > 0 ? nonBlank : row.image_url.trim() !== '' ? [row.image_url] : [];
+        expect(p.imageUrls).toEqual(expected);
+        expect(p.imageUrl).toBe(expected[0] ?? '');
 
         // Sizes: only active ones, ordered by sort_order.
         const active = (row.product_sizes ?? []).filter((s) => s.is_active);

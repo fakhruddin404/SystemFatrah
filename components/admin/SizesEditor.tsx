@@ -40,8 +40,8 @@ export default function SizesEditor({
 
   return (
     <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-ink">Sizes</legend>
-      <p className="text-xs text-ink-soft">
+      <legend className="text-sm font-medium text-midnight">Sizes</legend>
+      <p className="text-xs text-steel">
         Leave empty if this design comes in one size. Add a price only when a size costs different from the product price.
       </p>
       <input type="hidden" name="sizes" value={json} />
@@ -67,7 +67,7 @@ export default function SizesEditor({
           <button
             type="button"
             onClick={() => setRows((prev) => prev.filter((r) => r.key !== row.key))}
-            className="text-sm text-maroon underline underline-offset-2"
+            className="text-sm text-danger underline underline-offset-2"
           >
             Remove
           </button>
@@ -77,13 +77,13 @@ export default function SizesEditor({
       <button
         type="button"
         onClick={() => setRows((prev) => [...prev, { key: newKey(), id: null, label: '', price: '' }])}
-        className="border border-ink px-4 py-2 text-sm font-medium hover:bg-ink hover:text-warm-white transition-colors"
+        className="border border-midnight px-4 py-2 text-sm font-medium hover:bg-deep hover:text-mist transition-colors"
       >
         + Add size
       </button>
 
       {error ? (
-        <p role="alert" className="text-xs text-maroon">
+        <p role="alert" className="text-xs text-danger">
           {error}
         </p>
       ) : null}

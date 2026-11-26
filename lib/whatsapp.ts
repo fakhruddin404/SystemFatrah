@@ -27,6 +27,11 @@ const COPY = {
   },
 } as const;
 
+/** The item's cover photo on its own indented line, so the order is easy to recognise. */
+function photoLine(imageUrl: string): string[] {
+  return imageUrl.trim() ? [`  ${imageUrl.trim()}`] : [];
+}
+
 function sizeSuffix(label: string | null, lang: Lang): string {
   return label ? ` (${COPY[lang].size}: ${label})` : '';
 }
@@ -43,6 +48,7 @@ export function buildWhatsAppMessage(lines: CartLine[], lang: Lang): string {
     out.push(c.readyHeading);
     for (const l of ready) {
       out.push(`• [${l.code}] ${l.name}${sizeSuffix(l.sizeLabel, lang)} — ${formatMyr(l.unitPriceMyr)}`);
+      out.push(...photoLine(l.imageUrl));
     }
     out.push('');
   }
@@ -53,6 +59,7 @@ export function buildWhatsAppMessage(lines: CartLine[], lang: Lang): string {
       out.push(
         `• ${l.name}${sizeSuffix(l.sizeLabel, lang)} x${l.quantity} — ${formatMyr(l.unitPriceMyr)}`
       );
+      out.push(...photoLine(l.imageUrl));
     }
     out.push('');
   }

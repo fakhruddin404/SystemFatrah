@@ -4,7 +4,7 @@
 
 - **Next.js 14** (App Router) with React 18
 - **TypeScript 5** in `strict` mode
-- **Tailwind CSS 3** for all styling (no CSS modules; global tokens in `tailwind.config.ts`)
+- **Tailwind CSS 3** for all styling (no CSS modules; the palette lives in `app/globals.css`)
 - **Supabase** (PostgreSQL + Auth) for data and admin sign-in; **Cloudinary** for images
 - **Zod 4** for validating admin input and seed data
 - **Vitest** (unit, integration), **Playwright** (e2e), **fast-check** (property tests)
@@ -14,14 +14,33 @@
 - Path alias `@/*` maps to the project root (e.g. `@/components/Header`, `@/lib/products`).
 - **Server Components by default.** Only add `'use client'` when a file uses hooks, state, context, or browser APIs.
 - Public data comes from `lib/products.ts` (pre-order) and `lib/ready-stock.ts`, which use the **anon** Supabase client (`lib/supabase/anon.ts`) with Next.js cache tags and fail soft (return `[]` / `undefined` and log, never throw). Ready-stock reads revalidate every 60 s; admin actions also call `revalidateTag`.
+- **Photos:** `image_urls text[]` (1 to 10 https links, first = cover) and `cloudinary_public_ids text[]` (the uploaded subset) are the source of truth on both `products` and `ready_stock_items`. The legacy `image_url` column is a mirror of `image_urls[0]` kept by a database trigger until `supabase/deferred/…drop_single_image_columns.sql` is applied. Read photos only through `resolveImageUrls` in `lib/images.ts`; mappers expose `imageUrls` (all) and `imageUrl` (the cover).
 - **No service-role key in the deployed runtime.** Admin writes use the signed-in user's JWT (`lib/supabase/server.ts`, `@supabase/ssr`) and are enforced by RLS via the `admin_users` allowlist and `is_admin()`. Server Actions re-check `getAdmin()` and validate input with Zod (`lib/admin/schemas.ts`).
 - Global state uses React Context providers (`LanguageContext`, `CartContext`), each exposing a typed hook (`useLanguage`, `useCart`) that throws if used outside its provider.
-- Cart and message logic is pure and unit tested: `lib/cart-lines.ts`, `lib/whatsapp.ts`, `lib/money.ts`, `lib/pricing.ts`.
+- Cart and message logic is pure and unit tested: `lib/cart-lines.ts`, `lib/whatsapp.ts` (each item's cover link goes on the line below it), `lib/money.ts`, `lib/pricing.ts`.
 - Images: use `components/MediaImage.tsx` (not `next/image` directly). Only `res.cloudinary.com/<NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME>/…` is optimized (`next.config.mjs`, `lib/media.ts`); other https URLs render `unoptimized`.
-- `CLOUDINARY_URL` holds an API secret: read it only in `lib/cloudinary-server.ts` (imports `server-only`). Uploads go browser → Cloudinary using a server-issued signature (`lib/cloudinary-signing.ts` is the pure, tested part).
-- Brand name and contact links come from `lib/site.ts` (`SITE_NAME`, `whatsappUrl()`, `SOCIAL_LINKS`). Never hardcode them.
+- Galleries: `components/ImageGallery.tsx` (large preview, thumbnails, arrows, keyboard, swipe). Always render it with `key={itemId}` so it resets between items. In the admin, `components/admin/MediaGalleryInput.tsx` manages photos using the pure helpers in `lib/admin/gallery.ts`.
+- `CLOUDINARY_URL` holds an API secret: read it only in `lib/cloudinary-server.ts` (imports `server-only`). Uploads go browser → Cloudinary using a server-issued signature (`lib/cloudinary-signing.ts` is the pure, tested part). Removed uploads are deleted on save (`removedPublicIds`).
+- Brand name and contact links come from `lib/site.ts` (`SITE_NAME`, `whatsappUrl()`, `SOCIAL_LINKS`). Never hardcode them. WhatsApp is the only ordering and contact channel.
 - Fonts via `next/font/google` (Fraunces `--font-serif`, Work Sans `--font-sans`) in `app/layout.tsx`.
-- Design tokens (`sand`, `warm-white`, `ink`, `ink-soft`, `maroon`, `maroon-deep`, `gold`, `ready`, `ready-deep`, `line`; `serif`/`sans`) live in `tailwind.config.ts`. Prefer these over arbitrary hex values. Cards are square-cornered with a hairline `ink` border; badges are `StatusBadge` (solid green "Ready Stock", outlined "Pre-Order").
+
+## Design tokens (strict six-colour palette)
+
+Defined once as CSS variables in `app/globals.css` (RGB channels), read by `tailwind.config.ts`, mirrored in `lib/palette.ts`:
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `midnight` | `#06141B` | Primary text, footer, dark bands |
+| `deep` | `#11212D` | Primary buttons (incl. WhatsApp), active states, solid Ready Stock badge |
+| `dusk` | `#253745` | Button hover, secondary dark accents, small captions |
+| `steel` | `#4A5C6A` | Secondary text, muted icons (about 4.45:1 on mist, so keep body text 15px+) |
+| `silver` | `#9BA8AB` | Borders, dividers, Pre-Order outline badge (never for text on mist) |
+| `mist` | `#CCD0CF` | Page background and card surfaces |
+
+- The public storefront may use **only** these six (opacity variants such as `bg-midnight/5` are fine). No `white`, `gray-*`, `red-*`, arbitrary `[#hex]`, or the retired tokens (`sand`, `warm-white`, `ink`, `maroon`, `gold`, `ready`). `tests/unit/palette.test.ts` enforces this.
+- `danger` (`#8F1D1D`) exists **only for `/admin`**: Delete actions and error alerts. Public errors use bold `midnight` text with `WarningIcon`.
+- Cards use `border-silver`; controls and outlined buttons use `border-midnight` or `border-steel` so their edges stay visible. Dark bands add the `on-dark` class so focus rings are light.
+- Tailwind scans `lib/` and `content/` too, because layout classes stored in the database or admin options (for example `lg:col-span-3`) must be generated.
 - The language-toggle e2e test parses `context/LanguageContext.tsx` by regex: keep every dictionary entry a plain `{ en: '…', ms: '…' }` literal.
 
 ## Environment
@@ -47,3 +66,7 @@ npm run seed               # seed products (+ sizes and sample bags on staging)
 ```
 
 Database changes are SQL files in `supabase/migrations/` (apply to staging first, then prod). Migrations that would break the previous deployment live in `supabase/deferred/` until rollout is verified.
+
+## Responsive rules
+
+Pages must fit from 320px to 1440px with no horizontal scrolling (`tests/e2e/responsive.spec.ts` enforces it). Use `min-w-0`, `break-words` and `flex-wrap` on text rows inside grid cards, keep touch targets at least 44px (thumbnails at least 56px), and keep the mobile navigation as the slide-in drawer in `components/Header.tsx` (focus moves in on open, Esc and backdrop close it).

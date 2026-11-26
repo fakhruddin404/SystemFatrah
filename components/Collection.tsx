@@ -16,12 +16,12 @@ export default function Collection({ products }: CollectionProps) {
   return (
     <section className="py-[70px] lg:py-[100px]" id="collection">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
-        <div className="flex items-end justify-between gap-6 mb-9 lg:mb-14 pb-6 border-b border-ink">
+        <div className="flex items-end justify-between gap-6 mb-9 lg:mb-14 pb-6 border-b border-midnight">
           <div>
             <h2 className="font-serif text-[clamp(30px,3.2vw,40px)] font-medium">{t('preorderHeading')}</h2>
-            <p className="text-ink-soft text-[15px] mt-2">{t('preorderSub')}</p>
+            <p className="text-steel text-[15px] mt-2">{t('preorderSub')}</p>
           </div>
-          <Link href="/pre-order" className="text-sm font-medium border-b border-ink pb-0.5 whitespace-nowrap">
+          <Link href="/pre-order" className="text-sm font-medium border-b border-midnight pb-0.5 whitespace-nowrap">
             {t('viewAll')}
           </Link>
         </div>

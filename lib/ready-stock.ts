@@ -3,6 +3,7 @@ import { createAnonClient } from '@/lib/supabase/anon';
 import { CACHE_TAGS, createCachedFetch, uncachedFetch } from '@/lib/cached-fetch';
 import { formatMyr } from '@/lib/money';
 import { errorMessage } from '@/lib/log';
+import { resolveImageUrls } from '@/lib/images';
 
 /** One physical, one-of-a-kind bag. The public site only ever sees available items. */
 export interface ReadyStockItem {
@@ -16,6 +17,9 @@ export interface ReadyStockItem {
   priceMyr: number;
   /** null means one size. */
   sizeLabel: string | null;
+  /** Ordered photos; the first is the cover. */
+  imageUrls: string[];
+  /** The cover photo, imageUrls[0]. */
   imageUrl: string;
 }
 
@@ -23,6 +27,7 @@ export interface ReadyStockItem {
 export function mapRowToReadyStockItem(row: ReadyStockRow): ReadyStockItem {
   const priceMyr = Number(row.price_myr);
   const sizeLabel = row.size_label?.trim() ? row.size_label.trim() : null;
+  const imageUrls = resolveImageUrls(row);
   return {
     id: row.id,
     code: row.code,
@@ -32,7 +37,8 @@ export function mapRowToReadyStockItem(row: ReadyStockRow): ReadyStockItem {
     price: formatMyr(priceMyr),
     priceMyr,
     sizeLabel,
-    imageUrl: row.image_url,
+    imageUrls,
+    imageUrl: imageUrls[0] ?? '',
   };
 }
 

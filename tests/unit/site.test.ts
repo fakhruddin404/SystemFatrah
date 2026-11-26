@@ -38,15 +38,15 @@ describe('lib/site', () => {
       }
     });
 
+    it('has only the Instagram and Threads follow links (WhatsApp is the sole contact channel)', () => {
+      expect(Object.keys(SOCIAL_LINKS).sort()).toEqual(['instagram', 'threads']);
+    });
+
     it('points at the confirmed profiles', () => {
       expect(SOCIAL_LINKS.instagram).toBe('https://www.instagram.com/beg_batik/');
       expect(SOCIAL_LINKS.threads).toBe('https://www.threads.com/@beg_batik');
-      expect(SOCIAL_LINKS.shopee).toBe('https://shopee.com.my/shop/162336477');
     });
 
-    it('keeps tracking parameters out of the Shopee link', () => {
-      expect(SOCIAL_LINKS.shopee).not.toMatch(/uls_trackid|is_from_login|\?/);
-    });
   });
 
   describe('whatsappUrl', () => {

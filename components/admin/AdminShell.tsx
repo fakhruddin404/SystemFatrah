@@ -8,6 +8,9 @@ const NAV = [
   { href: '/admin/products', label: 'Pre-order products' },
 ];
 
+const navLink =
+  'inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium transition-colors hover:text-dusk';
+
 export default function AdminShell({
   email,
   children,
@@ -16,42 +19,52 @@ export default function AdminShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-sand">
-      <header className="border-b border-ink bg-warm-white">
-        <div className="max-w-[1100px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-8">
-            <Link href="/admin" className="font-serif text-lg font-medium">
-              {SITE_NAME} <span className="text-xs font-sans text-ink-soft">Admin</span>
+    <div className="min-h-screen bg-mist">
+      <header className="border-b border-midnight bg-mist">
+        <div className="mx-auto flex min-h-[56px] max-w-[1100px] items-center justify-between gap-3 px-4 sm:min-h-[64px] sm:gap-6 sm:px-6">
+          <div className="flex min-w-0 items-center gap-8">
+            <Link href="/admin" className="min-w-0 truncate font-serif text-base font-medium sm:text-lg">
+              {SITE_NAME} <span className="font-sans text-xs text-steel">Admin</span>
             </Link>
-            <nav className="hidden sm:flex gap-6 text-sm font-medium">
+            <nav className="hidden gap-6 sm:flex" aria-label="Admin">
               {NAV.map((item) => (
-                <Link key={item.href} href={item.href} className="hover:text-maroon transition-colors">
+                <Link key={item.href} href={item.href} className={navLink}>
                   {item.label}
                 </Link>
               ))}
             </nav>
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/" target="_blank" className="text-ink-soft hover:text-ink">
+          <div className="flex flex-none items-center gap-2 text-sm sm:gap-4">
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap px-1 text-steel hover:text-midnight"
+            >
               View site
             </Link>
-            <span className="hidden md:inline text-ink-soft">{email}</span>
+            <span className="hidden text-steel md:inline">{email}</span>
             <form action={signOut}>
-              <button type="submit" className="border border-ink px-3 py-1.5 text-xs font-semibold hover:bg-ink hover:text-warm-white transition-colors">
+              <button
+                type="submit"
+                className="inline-flex min-h-[44px] items-center whitespace-nowrap border border-midnight px-3 text-xs font-semibold transition-colors hover:bg-deep hover:text-mist"
+              >
                 Sign out
               </button>
             </form>
           </div>
         </div>
-        <nav className="sm:hidden flex gap-5 px-6 pb-3 text-sm font-medium overflow-x-auto">
+        <nav
+          className="flex gap-5 overflow-x-auto border-t border-silver px-4 sm:hidden"
+          aria-label="Admin sections"
+        >
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="whitespace-nowrap hover:text-maroon">
+            <Link key={item.href} href={item.href} className={navLink}>
               {item.label}
             </Link>
           ))}
         </nav>
       </header>
-      <main className="max-w-[1100px] mx-auto px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6 sm:py-10">{children}</main>
     </div>
   );
 }

@@ -23,8 +23,6 @@ export const PREORDER_LEAD_TIME = { en: '2–4 weeks', ms: '2–4 minggu' } as c
 export const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/beg_batik/',
   threads: 'https://www.threads.com/@beg_batik',
-  // Shopee tracking parameters (uls_trackid, is_from_login) are intentionally omitted.
-  shopee: 'https://shopee.com.my/shop/162336477',
 } as const;
 
 /** wa.me link for the business number, optionally with prefilled text. */

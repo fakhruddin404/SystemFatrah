@@ -24,7 +24,7 @@ export default function LoginForm() {
         />
       </Field>
       {state?.error ? (
-        <p role="alert" className="text-sm text-maroon">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}

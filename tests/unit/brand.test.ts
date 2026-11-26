@@ -28,6 +28,19 @@ describe('brand name', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('has no Shopee link, button or mention in source or docs (WhatsApp is the sole contact channel)', () => {
+    const docs = ['README.md', 'docs', '.kiro/steering'].flatMap((entry) => {
+      const full = path.join(ROOT, entry);
+      return statSync(full).isDirectory()
+        ? readdirSync(full).filter((n) => n.endsWith('.md')).map((n) => path.join(full, n))
+        : [full];
+    });
+    const offenders = [...files, ...docs]
+      .filter((f) => /shopee/i.test(readFileSync(f, 'utf8')))
+      .map((f) => path.relative(ROOT, f));
+    expect(offenders).toEqual([]);
+  });
+
   it('defines the brand once in lib/site.ts', () => {
     const site = readFileSync(path.join(ROOT, 'lib', 'site.ts'), 'utf8');
     expect(site).toContain("SITE_NAME = 'Fat_Rahz Batik'");

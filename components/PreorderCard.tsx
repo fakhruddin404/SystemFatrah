@@ -26,13 +26,14 @@ export default function PreorderCard({
       description={lang === 'en' ? product.descriptionEn : product.descriptionMs}
       price={priceLabel(product, lang)}
       badge="preorder"
+      imageCount={product.imageUrls.length}
       className={useGridClass ? product.gridClass : ''}
       aspectClass={product.aspectClass}
     >
       {product.sizes.length === 0 ? (
         <button
           onClick={() => addPreorder(product)}
-          className="bg-maroon text-warm-white font-medium text-sm py-2 px-6 transition-colors hover:bg-maroon-deep"
+          className="bg-deep text-mist font-medium text-sm py-2 px-6 transition-colors hover:bg-dusk"
         >
           {lang === 'en' ? '+ Add to Cart' : '+ Tambah ke Troli'}
         </button>

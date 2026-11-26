@@ -7,7 +7,8 @@ import {
   updateReadyStock,
 } from '@/app/admin/(protected)/ready-stock/actions';
 import Field, { inputClass } from '@/components/admin/Field';
-import MediaInput from '@/components/admin/MediaInput';
+import MediaGalleryInput from '@/components/admin/MediaGalleryInput';
+import type { GalleryImage } from '@/lib/admin/gallery';
 import SubmitButton from '@/components/admin/SubmitButton';
 
 export interface ReadyStockFormItem {
@@ -18,8 +19,8 @@ export interface ReadyStockFormItem {
   descriptionMs: string;
   priceMyr: number;
   sizeLabel: string;
-  imageUrl: string;
-  cloudinaryPublicId: string;
+  /** Ordered photos; the first is the cover. */
+  images: GalleryImage[];
   status: 'available' | 'sold';
 }
 
@@ -35,16 +36,12 @@ export default function ReadyStockForm({ item }: { item?: ReadyStockFormItem }) 
       {item ? <input type="hidden" name="id" value={item.id} /> : null}
 
       {item ? (
-        <p className="text-sm text-ink-soft">
-          Code <span className="font-semibold text-ink">{item.code}</span> (shown to customers and in WhatsApp orders)
+        <p className="text-sm text-steel">
+          Code <span className="font-semibold text-midnight">{item.code}</span> (shown to customers and in WhatsApp orders)
         </p>
       ) : null}
 
-      <MediaInput
-        initialUrl={item?.imageUrl}
-        initialPublicId={item?.cloudinaryPublicId}
-        error={errors.imageUrl}
-      />
+      <MediaGalleryInput initialImages={item?.images} error={errors.imageUrls} />
 
       <Field label="Name" htmlFor="name" error={errors.name}>
         <input id="name" name="name" required maxLength={120} defaultValue={item?.name} className={inputClass} />
@@ -95,7 +92,7 @@ export default function ReadyStockForm({ item }: { item?: ReadyStockFormItem }) 
       ) : null}
 
       {state?.error && Object.keys(errors).length === 0 ? (
-        <p role="alert" className="text-sm text-maroon">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}
@@ -104,7 +101,7 @@ export default function ReadyStockForm({ item }: { item?: ReadyStockFormItem }) 
         <SubmitButton>{editing ? 'Save changes' : 'Add bag'}</SubmitButton>
         <Link
           href="/admin/ready-stock"
-          className="inline-flex items-center border border-ink px-5 py-2.5 text-sm font-medium hover:bg-ink hover:text-warm-white"
+          className="inline-flex items-center border border-midnight px-5 py-2.5 text-sm font-medium hover:bg-deep hover:text-mist"
         >
           Cancel
         </Link>

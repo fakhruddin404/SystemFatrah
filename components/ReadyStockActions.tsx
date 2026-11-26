@@ -31,7 +31,7 @@ export default function ReadyStockActions({ item }: { item: ReadyStockItem }) {
     <div className="space-y-4">
       <UnavailableNotice names={soldNames} />
       {soldNames.length > 0 ? (
-        <Link href="/ready-stock" className="inline-block text-sm font-medium border-b border-ink pb-0.5">
+        <Link href="/ready-stock" className="inline-block text-sm font-medium border-b border-midnight pb-0.5">
           {lang === 'en' ? 'See what is still available' : 'Lihat yang masih ada'}
         </Link>
       ) : null}
@@ -40,7 +40,7 @@ export default function ReadyStockActions({ item }: { item: ReadyStockItem }) {
         <button
           onClick={() => addReadyStock(item)}
           disabled={inCart}
-          className="flex-1 bg-maroon text-warm-white font-medium py-3.5 px-6 hover:bg-maroon-deep transition-colors text-sm tracking-wide disabled:bg-ink-soft disabled:cursor-not-allowed"
+          className="flex-1 bg-deep text-mist font-medium py-3.5 px-6 hover:bg-dusk transition-colors text-sm tracking-wide disabled:bg-steel disabled:cursor-not-allowed"
         >
           {inCart
             ? lang === 'en' ? 'In your cart' : 'Dalam troli'
@@ -48,7 +48,7 @@ export default function ReadyStockActions({ item }: { item: ReadyStockItem }) {
         </button>
         <button
           onClick={handleWhatsApp}
-          className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] text-white font-medium py-3.5 px-6 hover:bg-[#1ebe5d] transition-colors text-sm"
+          className="flex-1 flex items-center justify-center gap-2 bg-deep text-mist font-medium py-3.5 px-6 hover:bg-dusk transition-colors text-sm"
         >
           <WhatsAppIcon />
           {lang === 'en' ? 'Order via WhatsApp' : 'Pesan via WhatsApp'}

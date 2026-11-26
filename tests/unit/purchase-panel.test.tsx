@@ -188,7 +188,7 @@ describe('PreorderCard', () => {
 });
 
 describe('StatusBadge', () => {
-  it('renders the solid green Ready Stock and outlined Pre-Order variants', () => {
+  it('renders the solid Deep Slate Ready Stock and Cool Silver outlined Pre-Order variants', () => {
     const { container } = render(
       <Providers>
         <StatusBadge variant="ready" />
@@ -198,10 +198,11 @@ describe('StatusBadge', () => {
     const ready = container.querySelector('[data-variant="ready"]') as HTMLElement;
     const preorder = container.querySelector('[data-variant="preorder"]') as HTMLElement;
     expect(ready.textContent).toBe('Ready Stock');
-    expect(ready.className).toContain('bg-ready');
+    expect(ready.className).toContain('bg-deep');
+    expect(ready.className).toContain('text-mist');
     expect(preorder.textContent).toBe('Pre-Order');
-    expect(preorder.className).toContain('border-ink');
-    expect(preorder.className).not.toContain('bg-ready');
+    expect(preorder.className).toContain('border-silver');
+    expect(preorder.className).not.toContain('bg-deep');
   });
 
   it('translates its label', () => {

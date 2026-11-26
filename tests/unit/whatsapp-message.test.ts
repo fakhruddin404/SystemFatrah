@@ -19,6 +19,7 @@ describe('buildWhatsAppMessage (English)', () => {
         '',
         'Pre-order',
         '• Batik Tote Indigo x2 — RM 480',
+        '  https://res.cloudinary.com/demo/image/upload/p1.jpg',
         '',
         'Subtotal: RM 960.00',
         'Delivery fee will be confirmed on WhatsApp.',
@@ -45,6 +46,32 @@ describe('buildWhatsAppMessage (English)', () => {
     expect(message).toContain('• Kembara Weekender (Size: Large) x3 — RM 680');
     expect(message).toContain('Subtotal: RM 2220.00');
     expect(message).toContain('allow 2–4 weeks');
+  });
+
+  it('puts each item\'s cover photo link on its own line under the item', () => {
+    const lines = buildWhatsAppMessage(mixed, 'en').split('\n');
+    const ready = lines.findIndex((l) => l.startsWith('• [RS-0042]'));
+    expect(lines[ready + 1]).toBe('  https://res.cloudinary.com/demo/image/upload/rs42.jpg');
+    const preorder = lines.findIndex((l) => l.startsWith('• Kembara Weekender'));
+    expect(lines[preorder + 1]).toBe('  https://res.cloudinary.com/demo/image/upload/p1.jpg');
+  });
+
+  it('uses only the cover (first) photo, never the whole gallery', () => {
+    const message = buildWhatsAppMessage(readyOnly, 'en');
+    expect(message).toContain('rs42.jpg');
+    expect(message).not.toContain('rs42-back.jpg');
+    expect(buildWhatsAppMessage(preorderOnly, 'en')).not.toContain('p1-side.jpg');
+  });
+
+  it('skips the photo line for an item without an image', () => {
+    const noImage: CartLine[] = [{ ...buildPreorderLine(product, null, 1), imageUrl: '' }];
+    const lines = buildWhatsAppMessage(noImage, 'en').split('\n');
+    const i = lines.findIndex((l) => l.startsWith('• Batik Tote Indigo'));
+    expect(lines[i + 1]).toBe('');
+  });
+
+  it('keeps the photo links in the Malay message too', () => {
+    expect(buildWhatsAppMessage(readyOnly, 'ms')).toContain('  https://res.cloudinary.com/demo/image/upload/rs42.jpg');
   });
 
   it('always mentions that delivery is confirmed on WhatsApp', () => {

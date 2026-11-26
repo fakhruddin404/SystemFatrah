@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/admin/auth';
 import { detailsToText } from '@/lib/admin/schemas';
 import { mapRowToProduct, type ProductRowWithSizes } from '@/lib/products';
 import ProductForm, { DeleteProductForm } from '@/components/admin/ProductForm';
+import { pairImages } from '@/lib/admin/gallery';
 
 export default async function EditProductPage({ params }: { params: { id: string } }) {
   const { supabase } = await requireAdmin();
@@ -26,8 +27,7 @@ export default async function EditProductPage({ params }: { params: { id: string
           descriptionEn: product.descriptionEn,
           descriptionMs: product.descriptionMs,
           priceMyr: product.priceMyr,
-          imageUrl: product.imageUrl,
-          cloudinaryPublicId: row.cloudinary_public_id ?? '',
+          images: pairImages(product.imageUrls, row.cloudinary_public_ids ?? []),
           bg: product.bg,
           gridClass: product.gridClass,
           aspectClass: product.aspectClass,

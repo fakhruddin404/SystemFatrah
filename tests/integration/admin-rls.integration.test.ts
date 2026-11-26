@@ -152,6 +152,129 @@ describe.skipIf(!hasEnv)('authenticated users and the admin allowlist', () => {
     expect(del.data).toHaveLength(1);
   });
 
+  describe('multiple photos', () => {
+    const photos = [
+      'https://res.cloudinary.com/rls-test/one.jpg',
+      'https://res.cloudinary.com/rls-test/two.jpg',
+      'https://res.cloudinary.com/rls-test/three.jpg',
+    ];
+
+    async function createBag(extra: Partial<Database['public']['Tables']['ready_stock_items']['Insert']>) {
+      const res = await admin
+        .from('ready_stock_items')
+        .insert({ name: SENTINEL, price_myr: 1, ...extra })
+        .select()
+        .single();
+      if (res.data) createdBagIds.push(res.data.id);
+      return res;
+    }
+
+    it('stores the photos in order and mirrors the first one into the legacy image_url', async () => {
+      const { data, error } = await createBag({ image_urls: photos });
+      expect(error).toBeNull();
+      expect(data?.image_urls).toEqual(photos);
+      expect(data?.image_url).toBe(photos[0]);
+    });
+
+    it('keeps the legacy image_url following the cover when the photos are reordered', async () => {
+      const { data: created } = await createBag({ image_urls: photos });
+      const reordered = [photos[2], photos[0], photos[1]];
+      const { data, error } = await admin
+        .from('ready_stock_items')
+        .update({ image_urls: reordered })
+        .eq('id', created!.id)
+        .select()
+        .single();
+      expect(error).toBeNull();
+      expect(data?.image_urls).toEqual(reordered);
+      expect(data?.image_url).toBe(photos[2]);
+    });
+
+    it('fills image_urls from an old-style insert that only sets image_url (rollout safety)', async () => {
+      const { data, error } = await createBag({ image_url: photos[1] });
+      expect(error).toBeNull();
+      expect(data?.image_urls).toEqual([photos[1]]);
+    });
+
+    it('replaces only the cover when old code updates just image_url', async () => {
+      const { data: created } = await createBag({ image_urls: photos });
+      const { data, error } = await admin
+        .from('ready_stock_items')
+        .update({ image_url: 'https://res.cloudinary.com/rls-test/replacement.jpg' })
+        .eq('id', created!.id)
+        .select()
+        .single();
+      expect(error).toBeNull();
+      expect(data?.image_urls).toEqual(['https://res.cloudinary.com/rls-test/replacement.jpg', photos[1], photos[2]]);
+    });
+
+    it('supports the same on pre-order products', async () => {
+      const id = `rls-multi-${Math.random().toString(36).slice(2, 8)}`;
+      const insert = await admin
+        .from('products')
+        .insert({
+          id,
+          name: SENTINEL,
+          description_en: SENTINEL,
+          description_ms: SENTINEL,
+          price_myr: 1,
+          bg: '#000000',
+          grid_class: 'x',
+          aspect_class: 'x',
+          image_urls: photos,
+        })
+        .select()
+        .single();
+      try {
+        expect(insert.error).toBeNull();
+        expect(insert.data?.image_url).toBe(photos[0]);
+        expect(insert.data?.image_urls).toEqual(photos);
+      } finally {
+        await service.from('products').delete().eq('id', id);
+      }
+    });
+
+    it.each([
+      ['eleven photos', Array.from({ length: 11 }, (_, i) => `https://res.cloudinary.com/rls-test/${i}.jpg`)],
+      ['a non-https photo', [photos[0], 'http://insecure.example/a.jpg']],
+    ])('rejects %s', async (_label, urls) => {
+      const res = await admin
+        .from('ready_stock_items')
+        .insert({ name: SENTINEL, price_myr: 1, image_url: photos[0], image_urls: urls });
+      expect(res.error).not.toBeNull();
+    });
+
+    it('never leaves a bag without a photo: an empty list is rebuilt from the legacy cover', async () => {
+      const insert = await admin
+        .from('ready_stock_items')
+        .insert({ name: SENTINEL, price_myr: 1, image_url: photos[0], image_urls: [] })
+        .select()
+        .single();
+      if (insert.data) createdBagIds.push(insert.data.id);
+      expect(insert.error).toBeNull();
+      expect(insert.data?.image_urls).toEqual([photos[0]]);
+
+      const { data: created } = await createBag({ image_urls: photos });
+      const { data } = await admin
+        .from('ready_stock_items')
+        .update({ image_urls: [] })
+        .eq('id', created!.id)
+        .select()
+        .single();
+      expect(data?.image_urls?.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('refuses a bag that has no photo at all', async () => {
+      const res = await admin.from('ready_stock_items').insert({ name: SENTINEL, price_myr: 1 });
+      expect(res.error).not.toBeNull();
+    });
+    it('lets the public see every photo of an available bag', async () => {
+      const { data: created } = await createBag({ image_urls: photos, cloudinary_public_ids: ['fat-rahz/test/x'] });
+      const { data } = await anon.from('ready_stock_items').select('image_urls').eq('id', created!.id).single();
+      expect(data?.image_urls).toEqual(photos);
+    });
+  });
+
   it('enforces the table constraints for admins too', async () => {
     const badImage = await admin
       .from('ready_stock_items')

@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 
 const VARIANTS = {
-  primary: 'bg-maroon text-warm-white border-maroon hover:bg-maroon-deep',
-  outline: 'bg-transparent text-ink border-ink hover:bg-ink hover:text-warm-white',
-  danger: 'bg-transparent text-maroon border-maroon hover:bg-maroon hover:text-warm-white',
+  primary: 'bg-deep text-mist border-deep hover:bg-dusk',
+  outline: 'bg-transparent text-midnight border-midnight hover:bg-deep hover:text-mist',
+  danger: 'bg-transparent text-danger border-danger hover:bg-danger hover:text-mist',
 } as const;
 
 /** Submit button that disables itself while its form action is running. */

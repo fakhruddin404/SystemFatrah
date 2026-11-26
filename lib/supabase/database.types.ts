@@ -8,6 +8,10 @@ export type Json =
 
 // NOTE: kept in sync by hand with supabase/migrations. Regenerate with
 // `supabase gen types typescript --linked` once the migrations are applied.
+//
+// `image_url` and `cloudinary_public_id` are LEGACY single-image columns. A database trigger keeps
+// `image_url` equal to `image_urls[0]`. Application code reads and writes `image_urls` and
+// `cloudinary_public_ids`; the legacy columns are dropped by supabase/deferred/ after rollout.
 export type Database = {
   public: {
     Tables: {
@@ -71,14 +75,20 @@ export type Database = {
         Row: {
           aspect_class: string
           bg: string
+          /** Legacy single-upload id; superseded by cloudinary_public_ids. */
           cloudinary_public_id: string | null
+          /** Public ids of images uploaded through the admin (a subset of image_urls). */
+          cloudinary_public_ids: string[]
           created_at: string
           description_en: string
           description_ms: string
           details: Json | null
           grid_class: string
           id: string
+          /** Legacy cover image, mirrors image_urls[0]. */
           image_url: string
+          /** Ordered photos, 1 to 10 https URLs; the first is the cover. */
+          image_urls: string[]
           is_published: boolean
           name: string
           /** Legacy display string; dropped after rollout. Use price_myr. */
@@ -91,13 +101,15 @@ export type Database = {
           aspect_class: string
           bg: string
           cloudinary_public_id?: string | null
+          cloudinary_public_ids?: string[]
           created_at?: string
           description_en: string
           description_ms: string
           details?: Json | null
           grid_class: string
           id: string
-          image_url: string
+          image_url?: string
+          image_urls?: string[]
           is_published?: boolean
           name: string
           price?: string | null
@@ -109,6 +121,7 @@ export type Database = {
           aspect_class?: string
           bg?: string
           cloudinary_public_id?: string | null
+          cloudinary_public_ids?: string[]
           created_at?: string
           description_en?: string
           description_ms?: string
@@ -116,6 +129,7 @@ export type Database = {
           grid_class?: string
           id?: string
           image_url?: string
+          image_urls?: string[]
           is_published?: boolean
           name?: string
           price?: string | null
@@ -127,13 +141,19 @@ export type Database = {
       }
       ready_stock_items: {
         Row: {
+          /** Legacy single-upload id; superseded by cloudinary_public_ids. */
           cloudinary_public_id: string | null
+          /** Public ids of images uploaded through the admin (a subset of image_urls). */
+          cloudinary_public_ids: string[]
           code: string
           created_at: string
           description_en: string | null
           description_ms: string | null
           id: string
+          /** Legacy cover image, mirrors image_urls[0]. */
           image_url: string
+          /** Ordered photos, 1 to 10 https URLs; the first is the cover. */
+          image_urls: string[]
           name: string
           price_myr: number
           size_label: string | null
@@ -144,12 +164,14 @@ export type Database = {
         }
         Insert: {
           cloudinary_public_id?: string | null
+          cloudinary_public_ids?: string[]
           code?: string
           created_at?: string
           description_en?: string | null
           description_ms?: string | null
           id?: string
-          image_url: string
+          image_url?: string
+          image_urls?: string[]
           name: string
           price_myr: number
           size_label?: string | null
@@ -160,12 +182,14 @@ export type Database = {
         }
         Update: {
           cloudinary_public_id?: string | null
+          cloudinary_public_ids?: string[]
           code?: string
           created_at?: string
           description_en?: string | null
           description_ms?: string | null
           id?: string
           image_url?: string
+          image_urls?: string[]
           name?: string
           price_myr?: number
           size_label?: string | null

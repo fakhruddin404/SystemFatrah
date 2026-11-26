@@ -15,6 +15,8 @@ export interface ProductCardProps {
   description: string;
   price: string;
   badge: BadgeVariant;
+  /** Number of photos; a small indicator is shown when there is more than one. */
+  imageCount?: number;
   /** Layout classes for the card wrapper (grid placement). */
   className?: string;
   aspectClass?: string;
@@ -33,6 +35,7 @@ export default function ProductCard({
   description,
   price,
   badge,
+  imageCount = 1,
   className = '',
   aspectClass = 'aspect-[4/5]',
   children,
@@ -44,9 +47,9 @@ export default function ProductCard({
   return (
     <div
       ref={ref}
-      className={`flex flex-col group ${className} transition-all duration-700 ease-out translate-y-8 opacity-0 ${isVisible ? '!translate-y-0 !opacity-100' : ''}`}
+      className={`flex min-w-0 flex-col group ${className} transition-all duration-700 ease-out translate-y-8 opacity-0 ${isVisible ? '!translate-y-0 !opacity-100' : ''}`}
     >
-      <div className={`relative overflow-hidden bg-warm-white border border-ink mb-4 ${aspectClass}`}>
+      <div className={`relative overflow-hidden bg-mist border border-silver mb-4 ${aspectClass}`}>
         <MediaImage
           src={imageUrl}
           alt={name}
@@ -59,6 +62,21 @@ export default function ProductCard({
           <StatusBadge variant={badge} />
         </div>
 
+        {imageCount > 1 ? (
+          <span
+            role="img"
+            data-testid="photo-count"
+            aria-label={lang === 'en' ? `${imageCount} photos`  : `${imageCount} foto`}
+            className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-midnight/80 px-2 py-1 text-[11px] font-semibold leading-none text-mist"
+          >
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span aria-hidden="true">{imageCount}</span>
+          </span>
+        ) : null}
+
         {/* One stretched link per card keeps the whole image tappable. */}
         <Link href={href} aria-label={`${viewLabel}: ${name}`} className="absolute inset-0 z-10" />
 
@@ -67,17 +85,18 @@ export default function ProductCard({
           taps fall through to the link. Only the action button takes clicks, and only on devices
           that can hover; on touch screens a tap always opens the product page.
         */}
-        <div className="pointer-events-none absolute inset-0 z-20 bg-ink/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2.5">
-          <span className="bg-warm-white text-ink font-medium text-sm py-2 px-6">{viewLabel}</span>
+        <div className="pointer-events-none absolute inset-0 z-20 bg-midnight/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-2.5">
+          <span className="bg-mist text-midnight font-medium text-sm py-2 px-6">{viewLabel}</span>
           {children ? (
             <div className="pointer-events-none [@media(hover:hover)]:pointer-events-auto">{children}</div>
           ) : null}
         </div>
       </div>
-      <h3 className="font-serif text-[19px] font-medium mb-1.5">{name}</h3>
-      <div className="flex justify-between gap-3 text-sm text-ink-soft">
-        <span>{description}</span>
-        <span className="font-medium text-ink whitespace-nowrap">{price}</span>
+      <h3 className="mb-1.5 break-words font-serif text-[17px] font-medium leading-snug sm:text-[19px]">{name}</h3>
+      {/* Wraps instead of overflowing: on narrow cards the price drops below the description. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm text-steel">
+        <span className="min-w-0 break-words">{description}</span>
+        <span className="whitespace-nowrap font-medium text-midnight">{price}</span>
       </div>
     </div>
   );

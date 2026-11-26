@@ -18,7 +18,7 @@ export default async function PreorderPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-sand">
+      <main className="min-h-screen bg-mist">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-10 py-12 lg:py-16">
           <PreorderCatalog products={products} />
         </div>

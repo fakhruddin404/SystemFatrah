@@ -36,7 +36,7 @@ export default function Showcase({ slides }: ShowcaseProps) {
           key={s.id} 
           className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${i === current ? 'opacity-100 z-0' : 'opacity-0 -z-10'}`}
         >
-          <div className="absolute inset-0 bg-ink/30 z-10" /> {/* Dark overlay for text legibility */}
+          <div className="absolute inset-0 bg-midnight/30 z-10" /> {/* Dark overlay for text legibility */}
           <MediaImage
             src={s.imageUrl}
             alt={s.name}
@@ -45,7 +45,7 @@ export default function Showcase({ slides }: ShowcaseProps) {
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute left-6 bottom-6 lg:left-10 lg:bottom-10 text-warm-white z-20">
+          <div className="absolute left-6 bottom-6 lg:left-10 lg:bottom-10 text-mist z-20">
             <div className="font-serif text-[28px] font-medium mb-1.5">{s.name}</div>
             <div className="text-sm opacity-85">{s.price}</div>
           </div>
@@ -53,14 +53,14 @@ export default function Showcase({ slides }: ShowcaseProps) {
       ))}
 
       <button 
-        className="absolute top-1/2 -translate-y-1/2 left-6 bg-[#FAF7F1]/85 w-11 h-11 rounded-full text-xl text-ink flex items-center justify-center z-20 transition-colors hover:bg-warm-white" 
+        className="absolute top-1/2 -translate-y-1/2 left-6 bg-mist/85 w-11 h-11 rounded-full text-xl text-midnight flex items-center justify-center z-20 transition-colors hover:bg-mist" 
         aria-label="Previous" 
         onClick={() => { prev(); resetTimer(); }}
       >
         ‹
       </button>
       <button 
-        className="absolute top-1/2 -translate-y-1/2 right-6 bg-[#FAF7F1]/85 w-11 h-11 rounded-full text-xl text-ink flex items-center justify-center z-20 transition-colors hover:bg-warm-white" 
+        className="absolute top-1/2 -translate-y-1/2 right-6 bg-mist/85 w-11 h-11 rounded-full text-xl text-midnight flex items-center justify-center z-20 transition-colors hover:bg-mist" 
         aria-label="Next" 
         onClick={() => { next(); resetTimer(); }}
       >
@@ -71,7 +71,7 @@ export default function Showcase({ slides }: ShowcaseProps) {
         {slides.map((s, i) => (
           <button
             key={s.id}
-            className={`w-2 h-2 rounded-full p-0 transition-colors ${i === current ? 'bg-warm-white' : 'bg-[#FAF7F1]/50'}`}
+            className={`w-2 h-2 rounded-full p-0 transition-colors ${i === current ? 'bg-mist' : 'bg-mist/50'}`}
             onClick={() => { goTo(i); resetTimer(); }}
             aria-label={`Go to slide ${i + 1}`}
           />

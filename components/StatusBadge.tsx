@@ -10,10 +10,11 @@ const LABELS: Record<BadgeVariant, { en: string; ms: string }> = {
 };
 
 const STYLES: Record<BadgeVariant, string> = {
-  // Solid green for one-of-a-kind bags that are ready to go.
-  ready: 'bg-ready text-warm-white border border-ready',
-  // Subtle outline for made-to-order designs.
-  preorder: 'bg-warm-white/80 text-ink border border-ink/60',
+  // Solid Deep Slate for one-of-a-kind bags that are ready to go. The faint Mist ring keeps it
+  // readable on dark photos.
+  ready: 'bg-deep text-mist border border-deep ring-1 ring-mist/50',
+  // Cool Silver outline for made-to-order designs (secondary badge).
+  preorder: 'bg-mist/90 text-dusk border border-silver',
 };
 
 export default function StatusBadge({

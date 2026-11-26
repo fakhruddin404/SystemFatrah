@@ -117,7 +117,7 @@ export function toInsertRows(rows: SeedRowInput[]): ProductInsert[] {
     bg: r.bg,
     grid_class: r.gridClass,
     aspect_class: r.aspectClass,
-    image_url: r.imageUrl,
+    image_urls: [r.imageUrl],
     sort_order: index,
   }));
 }
@@ -162,7 +162,7 @@ export function toReadyStockRows(rows: SeedReadyStockInput[]): ReadyStockInsert[
     description_ms: r.descriptionMs || null,
     price_myr: Number(r.priceMyr),
     size_label: r.sizeLabel || null,
-    image_url: r.imageUrl,
+    image_urls: r.imageUrls,
     sort_order: index,
   }));
 }

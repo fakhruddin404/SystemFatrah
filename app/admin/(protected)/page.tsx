@@ -25,9 +25,9 @@ const productCount = async (admin: Admin) =>
 
 function Stat({ label, value, href }: { label: string; value: number | null; href: string }) {
   return (
-    <Link href={href} className="block border border-ink bg-warm-white p-6 transition-colors hover:bg-white">
-      <div className="font-serif text-4xl font-light text-maroon mb-1">{value ?? '–'}</div>
-      <div className="text-sm text-ink-soft">{label}</div>
+    <Link href={href} className="block border border-silver bg-mist p-6 transition-colors hover:bg-midnight/5">
+      <div className="font-serif text-4xl font-light text-deep mb-1">{value ?? '–'}</div>
+      <div className="text-sm text-steel">{label}</div>
     </Link>
   );
 }
@@ -44,7 +44,7 @@ export default async function AdminDashboardPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-serif text-3xl font-medium mb-1">Dashboard</h1>
-        <p className="text-sm text-ink-soft">Mark bags as sold after a WhatsApp order is confirmed.</p>
+        <p className="text-sm text-steel">Mark bags as sold after a WhatsApp order is confirmed.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <Stat label="Ready stock available" value={available} href="/admin/ready-stock" />
@@ -54,13 +54,13 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-wrap gap-3">
         <Link
           href="/admin/ready-stock/new"
-          className="inline-flex items-center border border-maroon bg-maroon px-5 py-2.5 text-sm font-medium text-warm-white hover:bg-maroon-deep"
+          className="inline-flex items-center border border-deep bg-deep px-5 py-2.5 text-sm font-medium text-mist hover:bg-dusk"
         >
           + Add ready-stock bag
         </Link>
         <Link
           href="/admin/products/new"
-          className="inline-flex items-center border border-ink px-5 py-2.5 text-sm font-medium hover:bg-ink hover:text-warm-white"
+          className="inline-flex items-center border border-midnight px-5 py-2.5 text-sm font-medium hover:bg-deep hover:text-mist"
         >
           + Add pre-order product
         </Link>

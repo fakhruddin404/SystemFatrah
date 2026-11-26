@@ -1,13 +1,30 @@
 # Fat_Rahz Batik
 
-Bilingual (EN / BM) store for modern, elegant bags sewn from authentic Terengganu batik, 100% handmade in Terengganu since 2014. Built with Next.js 14 (App Router), Supabase (data and admin sign-in) and Cloudinary (images). Orders go through WhatsApp; there is no payment gateway and no delivery fee on the site (it is confirmed in the chat).
+Bilingual (EN / BM) store for bags and creative crafts made from batik and kain pelikat. 100% handmade since 2014, based in Terengganu & Damansara, PJ. Built with Next.js 14 (App Router), Supabase (data and admin sign-in) and Cloudinary (images). Orders go through WhatsApp, which is the only ordering and contact channel. There is no payment gateway and no delivery fee on the site (it is confirmed in the chat).
 
 Two ways to buy:
 
 - **Pre-order** (`/pre-order`): designs sewn to order, with optional sizes. Allow 2–4 weeks.
-- **Ready Stock** (`/ready-stock`): one-of-a-kind bags, each with its own batik pattern and code (for example `RS-0042`). A bag disappears from the site as soon as the admin marks it sold.
+- **Ready Stock** (`/ready-stock`): one-of-a-kind bags, each with its own pattern and code (for example `RS-0042`). A bag disappears from the site as soon as the admin marks it sold.
+
+Every product and bag can have **several photos** (up to 10). The first photo is the cover: it is shown on cards, in the home Showcase, in the cart and in the WhatsApp order message. Detail pages show all photos in a gallery with clickable thumbnails.
 
 The repository and database keep the internal name `fatrah`; the brand name shown to customers is **Fat_Rahz Batik** (defined once in `lib/site.ts`).
+
+## Look and feel
+
+A clean light layout with six brand colours, defined in `app/globals.css` and used through Tailwind tokens (`tailwind.config.ts`):
+
+| Token | Hex | Used for |
+| --- | --- | --- |
+| `midnight` | `#06141B` | Primary text, footer, dark bands |
+| `deep` | `#11212D` | Primary buttons (including WhatsApp), active states, Ready Stock badge |
+| `dusk` | `#253745` | Button hover, secondary dark accents |
+| `steel` | `#4A5C6A` | Secondary text, muted icons |
+| `silver` | `#9BA8AB` | Borders, dividers, Pre-Order badge outline |
+| `mist` | `#CCD0CF` | Page background and card surfaces |
+
+The public storefront uses only these six colours. The admin area also has a `danger` red, used only for Delete buttons and error messages. Tests keep the storefront inside the palette.
 
 ## Local setup
 
@@ -19,7 +36,9 @@ The repository and database keep the internal name `fatrah`; the brand name show
 
 ## Admin
 
-The admin lives at `/admin` (not linked from the site, not indexed). Content is managed with full create, edit and delete for pre-order products (with sizes) and ready-stock bags. Images can be a pasted link or an upload to Cloudinary.
+The admin lives at `/admin` (not linked from the site, not indexed). Content is managed with full create, edit and delete for pre-order products (with sizes) and ready-stock bags.
+
+**Photos.** Each item has a photo manager: paste several links (one per line) or upload several files to Cloudinary, preview them, reorder them with the arrows, make any photo the cover, and remove photos. Up to 10 photos, JPG/PNG/WebP up to 8 MB each. A link can only be added once per item. Uploaded files are deleted from Cloudinary when removed and saved, or when the item is deleted.
 
 Set up the first admin **in each Supabase project** (staging and prod):
 
@@ -49,5 +68,5 @@ GitHub Actions runs `lint`, `typecheck`, `unit` and `integration` as required ch
 Quick troubleshooting:
 
 - `Node.js detected but native WebSocket not found`: you are running on Node < 22.
-- `Could not find the table ... in the schema cache`: apply the migrations, then run `notify pgrst, 'reload schema';`.
+- `Could not find the table ... in the schema cache` or `column ... does not exist`: apply the migrations (the latest adds the photo lists), then run `notify pgrst, 'reload schema';`.
 - `SUPABASE_TARGET is not set`: add `SUPABASE_TARGET=staging` to `.env.local`.

@@ -13,7 +13,8 @@ import {
   formDataToObject,
   parseInput,
 } from '@/lib/admin/schemas';
-import { destroyCloudinaryAsset } from '@/lib/cloudinary-server';
+import { removedPublicIds } from '@/lib/admin/gallery';
+import { destroyCloudinaryAssets } from '@/lib/cloudinary-server';
 
 const SAVE_FAILED = 'Could not save the product. Please try again.';
 const UNIQUE_VIOLATION = '23505';
@@ -85,8 +86,8 @@ export async function createProduct(
     description_en: d.descriptionEn,
     description_ms: d.descriptionMs,
     price_myr: d.priceMyr,
-    image_url: d.imageUrl,
-    cloudinary_public_id: d.cloudinaryPublicId,
+    image_urls: d.imageUrls,
+    cloudinary_public_ids: d.cloudinaryPublicIds,
     bg: d.bg,
     grid_class: d.gridClass,
     aspect_class: d.aspectClass,
@@ -127,7 +128,7 @@ export async function updateProduct(
 
   const { data: existing, error: readError } = await admin.supabase
     .from('products')
-    .select('cloudinary_public_id')
+    .select('cloudinary_public_ids')
     .eq('id', d.id)
     .maybeSingle();
   if (readError || !existing) {
@@ -142,8 +143,8 @@ export async function updateProduct(
       description_en: d.descriptionEn,
       description_ms: d.descriptionMs,
       price_myr: d.priceMyr,
-      image_url: d.imageUrl,
-      cloudinary_public_id: d.cloudinaryPublicId,
+      image_urls: d.imageUrls,
+      cloudinary_public_ids: d.cloudinaryPublicIds,
       bg: d.bg,
       grid_class: d.gridClass,
       aspect_class: d.aspectClass,
@@ -157,6 +158,10 @@ export async function updateProduct(
     return { error: SAVE_FAILED };
   }
 
+  // Photos removed in this edit: delete their uploaded files (never the ones still in use).
+  // Done as soon as the product row is saved, so a later sizes error cannot leave orphans behind.
+  await destroyCloudinaryAssets(removedPublicIds(existing.cloudinary_public_ids ?? [], d.cloudinaryPublicIds));
+
   const sizeError = await syncSizes(admin.supabase, d.id, d.sizes);
   if (sizeError) {
     console.error(`[admin] updateProduct sizes failed: ${sizeError}`);
@@ -167,10 +172,6 @@ export async function updateProduct(
         ? 'Product saved, but two sizes share a label. Please use different labels.'
         : 'Product saved, but its sizes could not be updated. Please try again.',
     };
-  }
-
-  if (existing.cloudinary_public_id && existing.cloudinary_public_id !== d.cloudinaryPublicId) {
-    await destroyCloudinaryAsset(existing.cloudinary_public_id);
   }
 
   revalidateProducts();
@@ -190,7 +191,7 @@ export async function deleteProduct(
 
   const { data: existing } = await admin.supabase
     .from('products')
-    .select('cloudinary_public_id')
+    .select('cloudinary_public_ids')
     .eq('id', id)
     .maybeSingle();
 
@@ -201,7 +202,7 @@ export async function deleteProduct(
     return { error: 'Could not delete the product. Please try again.' };
   }
 
-  await destroyCloudinaryAsset(existing?.cloudinary_public_id);
+  await destroyCloudinaryAssets(existing?.cloudinary_public_ids ?? []);
 
   revalidateProducts();
   redirect('/admin/products');

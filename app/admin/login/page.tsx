@@ -10,11 +10,11 @@ export default async function AdminLoginPage() {
   if (await getAdmin()) redirect('/admin');
 
   return (
-    <main className="min-h-screen bg-sand flex items-center justify-center px-6 py-16">
-      <div className="w-full max-w-[400px] border border-ink bg-warm-white p-8">
-        <p className="text-xs font-semibold tracking-[0.12em] text-maroon uppercase mb-3">Admin</p>
+    <main className="min-h-screen bg-mist flex items-center justify-center px-6 py-16">
+      <div className="w-full max-w-[400px] border border-silver bg-mist p-8">
+        <p className="text-xs font-semibold tracking-[0.12em] text-deep uppercase mb-3">Admin</p>
         <h1 className="font-serif text-3xl font-medium mb-1">{SITE_NAME}</h1>
-        <p className="text-sm text-ink-soft mb-8">Sign in to manage products and ready stock.</p>
+        <p className="text-sm text-steel mb-8">Sign in to manage products and ready stock.</p>
         <LoginForm />
       </div>
     </main>

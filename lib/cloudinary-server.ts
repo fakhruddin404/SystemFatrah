@@ -79,3 +79,11 @@ export async function destroyCloudinaryAsset(publicId: string | null | undefined
     return false;
   }
 }
+
+/** Best-effort delete of several uploaded assets (ignores blanks and duplicates). Never throws. */
+export async function destroyCloudinaryAssets(
+  publicIds: readonly (string | null | undefined)[]
+): Promise<void> {
+  const ids = [...new Set(publicIds.filter((id): id is string => Boolean(id)))];
+  await Promise.all(ids.map((id) => destroyCloudinaryAsset(id)));
+}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export const inputClass =
-  'w-full border border-ink/50 bg-warm-white px-3 py-2.5 text-sm text-ink focus:border-ink focus:outline-none';
+  'w-full border border-steel bg-mist px-3 py-2.5 text-sm text-midnight focus:border-silver focus:outline-none';
 
 /** Label + control + hint/error wrapper used by the admin forms. */
 export default function Field({
@@ -19,13 +19,13 @@ export default function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-ink">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-midnight">
         {label}
       </label>
       {children}
-      {hint && !error ? <p className="text-xs text-ink-soft">{hint}</p> : null}
+      {hint && !error ? <p className="text-xs text-steel">{hint}</p> : null}
       {error ? (
-        <p role="alert" className="text-xs text-maroon">
+        <p role="alert" className="text-xs text-danger">
           {error}
         </p>
       ) : null}

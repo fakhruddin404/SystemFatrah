@@ -1,23 +1,29 @@
 import type { Config } from "tailwindcss";
 
+/** Reads a palette colour from the CSS variables in app/globals.css (RGB channels). */
+const palette = (name: string) => `rgb(var(--color-${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    // Layout classes that come from the database or admin options (e.g. lg:col-span-3 in
+    // lib/admin/schemas.ts) must be visible to Tailwind or they are never generated.
+    "./lib/**/*.{js,ts,jsx,tsx}",
+    "./content/**/*.{js,ts}",
   ],
   theme: {
     extend: {
       colors: {
-        sand: "#F3EDE1",
-        'warm-white': "#FAF7F1",
-        ink: "#2A2420",
-        'ink-soft': "#6b6055",
-        maroon: "#8B3A3A",
-        'maroon-deep': "#6f2c2c",
-        gold: "#B8863E",
-        ready: "#2F6B4F",
-        'ready-deep': "#245640",
-        line: "rgba(42,36,32,0.12)",
+        // The six brand colours (see globals.css for the hex values and roles).
+        midnight: palette("midnight"),
+        deep: palette("deep"),
+        dusk: palette("dusk"),
+        steel: palette("steel"),
+        silver: palette("silver"),
+        mist: palette("mist"),
+        // Admin only: Delete actions and error alerts. Never use on the public storefront.
+        danger: palette("danger"),
       },
       fontFamily: {
         serif: ["var(--font-serif)", "serif"],

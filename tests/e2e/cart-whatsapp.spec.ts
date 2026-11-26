@@ -71,7 +71,7 @@ test.describe('cart and WhatsApp ordering', () => {
     await expect(drawer).toContainText(`(${qty} items)`);
     await expect(drawer).toContainText(name);
 
-    const priceText = (await drawer.locator('li span.text-maroon').first().innerText()).trim();
+    const priceText = (await drawer.locator('li span.text-deep').first().innerText()).trim();
     expect(priceText).toMatch(/^RM\s*[\d.,]+/);
     const unit = parseFloat(priceText.replace(/[^0-9.]/g, ''));
     const expectedTotal = `RM ${(unit * qty).toFixed(2)}`;

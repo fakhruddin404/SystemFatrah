@@ -3,6 +3,7 @@ import { createAnonClient } from '@/lib/supabase/anon';
 import { CACHE_TAGS, createCachedFetch } from '@/lib/cached-fetch';
 import { formatMyr } from '@/lib/money';
 import { errorMessage } from '@/lib/log';
+import { resolveImageUrls } from '@/lib/images';
 
 /** A selectable size of a pre-order product. Products with no sizes are one-size. */
 export interface ProductSize {
@@ -25,6 +26,9 @@ export interface Product {
   bg: string;
   gridClass: string;
   aspectClass: string;
+  /** Ordered photos; the first is the cover. Always has at least one entry for a valid row. */
+  imageUrls: string[];
+  /** The cover photo, imageUrls[0] (empty string only if the row has no image at all). */
   imageUrl: string;
   /** Optional spec list (material, lining, dimensions...). */
   details: Record<string, string> | null;
@@ -56,6 +60,7 @@ export function mapSizeRow(row: ProductSizeRow): ProductSize {
 /** Pure mapping from a snake_case DB row to the camelCase Product. No I/O, no mutation. */
 export function mapRowToProduct(row: ProductRowWithSizes): Product {
   const priceMyr = Number(row.price_myr);
+  const imageUrls = resolveImageUrls(row);
   const sizes = (row.product_sizes ?? [])
     .filter((s) => s.is_active)
     .map(mapSizeRow)
@@ -70,7 +75,8 @@ export function mapRowToProduct(row: ProductRowWithSizes): Product {
     bg: row.bg,
     gridClass: row.grid_class,
     aspectClass: row.aspect_class,
-    imageUrl: row.image_url,
+    imageUrls,
+    imageUrl: imageUrls[0] ?? '',
     details: parseDetails(row.details),
     sizes,
   };

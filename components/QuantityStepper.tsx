@@ -15,14 +15,14 @@ export default function QuantityStepper({
 
   return (
     <div className="flex items-center gap-4">
-      <span className="text-sm font-medium text-ink-soft w-16">
+      <span className="text-sm font-medium text-steel w-16">
         {lang === 'en' ? 'Quantity' : 'Kuantiti'}
       </span>
-      <div className="flex items-center border border-ink">
+      <div className="flex items-center border border-silver">
         <button
           type="button"
           onClick={() => onChange(Math.max(min, value - 1))}
-          className="w-10 h-10 flex items-center justify-center text-ink hover:bg-sand transition-colors text-lg"
+          className="w-10 h-10 flex items-center justify-center text-midnight hover:bg-silver/40 transition-colors text-lg"
           aria-label="Decrease quantity"
         >
           −
@@ -31,7 +31,7 @@ export default function QuantityStepper({
         <button
           type="button"
           onClick={() => onChange(value + 1)}
-          className="w-10 h-10 flex items-center justify-center text-ink hover:bg-sand transition-colors text-lg"
+          className="w-10 h-10 flex items-center justify-center text-midnight hover:bg-silver/40 transition-colors text-lg"
           aria-label="Increase quantity"
         >
           +

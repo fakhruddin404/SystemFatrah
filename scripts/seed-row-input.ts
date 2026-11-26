@@ -41,7 +41,13 @@ export const SeedReadyStockInput = z.object({
   descriptionMs: optionalText,
   priceMyr: amount,
   sizeLabel: optionalText,
-  imageUrl: httpsUrl,
+  /** 1 to 10 https links separated by "|"; the first is the cover. */
+  imageUrls: z
+    .string()
+    .trim()
+    .min(1)
+    .transform((value) => value.split('|').map((u) => u.trim()).filter(Boolean))
+    .pipe(z.array(httpsUrl).min(1).max(10)),
 });
 
 export type SeedReadyStockInput = z.infer<typeof SeedReadyStockInput>;

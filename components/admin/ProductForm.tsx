@@ -5,7 +5,8 @@ import { useFormState } from 'react-dom';
 import { createProduct, deleteProduct, updateProduct } from '@/app/admin/(protected)/products/actions';
 import { ASPECT_CLASS_OPTIONS, GRID_CLASS_OPTIONS } from '@/lib/admin/schemas';
 import Field, { inputClass } from '@/components/admin/Field';
-import MediaInput from '@/components/admin/MediaInput';
+import MediaGalleryInput from '@/components/admin/MediaGalleryInput';
+import type { GalleryImage } from '@/lib/admin/gallery';
 import SizesEditor, { type SizeDraft } from '@/components/admin/SizesEditor';
 import SubmitButton from '@/components/admin/SubmitButton';
 
@@ -15,8 +16,8 @@ export interface ProductFormItem {
   descriptionEn: string;
   descriptionMs: string;
   priceMyr: number;
-  imageUrl: string;
-  cloudinaryPublicId: string;
+  /** Ordered photos; the first is the cover. */
+  images: GalleryImage[];
   bg: string;
   gridClass: string;
   aspectClass: string;
@@ -34,11 +35,7 @@ export default function ProductForm({ product }: { product?: ProductFormItem }) 
 
   return (
     <form action={formAction} className="space-y-6 max-w-2xl">
-      <MediaInput
-        initialUrl={product?.imageUrl}
-        initialPublicId={product?.cloudinaryPublicId}
-        error={errors.imageUrl}
-      />
+      <MediaGalleryInput initialImages={product?.images} error={errors.imageUrls} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <Field
@@ -54,7 +51,7 @@ export default function ProductForm({ product }: { product?: ProductFormItem }) 
             maxLength={60}
             defaultValue={product?.id}
             readOnly={editing}
-            className={`${inputClass} ${editing ? 'bg-sand text-ink-soft' : ''}`}
+            className={`${inputClass} ${editing ? 'bg-mist text-steel' : ''}`}
           />
         </Field>
         <Field label="Name" htmlFor="name" error={errors.name}>
@@ -114,12 +111,12 @@ export default function ProductForm({ product }: { product?: ProductFormItem }) 
       <input type="hidden" name="bg" value={product?.bg ?? '#8B3A3A'} />
 
       <label className="flex items-center gap-3 text-sm font-medium">
-        <input type="checkbox" name="isPublished" defaultChecked={product?.isPublished ?? true} className="h-4 w-4 accent-maroon" />
+        <input type="checkbox" name="isPublished" defaultChecked={product?.isPublished ?? true} className="h-4 w-4 accent-deep" />
         Published (visible on the public site)
       </label>
 
       {state?.error && Object.keys(errors).length === 0 ? (
-        <p role="alert" className="text-sm text-maroon">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       ) : null}
@@ -128,7 +125,7 @@ export default function ProductForm({ product }: { product?: ProductFormItem }) 
         <SubmitButton>{editing ? 'Save changes' : 'Create product'}</SubmitButton>
         <Link
           href="/admin/products"
-          className="inline-flex items-center border border-ink px-5 py-2.5 text-sm font-medium hover:bg-ink hover:text-warm-white"
+          className="inline-flex items-center border border-midnight px-5 py-2.5 text-sm font-medium hover:bg-deep hover:text-mist"
         >
           Cancel
         </Link>
@@ -141,15 +138,15 @@ export default function ProductForm({ product }: { product?: ProductFormItem }) 
 export function DeleteProductForm({ id, name }: { id: string; name: string }) {
   const [state, action] = useFormState(deleteProduct, null);
   return (
-    <form action={action} className="border-t border-ink/60 pt-6 max-w-2xl">
+    <form action={action} className="border-t border-silver pt-6 max-w-2xl">
       <input type="hidden" name="id" value={id} />
-      <p className="text-sm text-ink-soft mb-3">
+      <p className="text-sm text-steel mb-3">
         Deleting a product also removes its sizes. This cannot be undone. To hide it temporarily, untick “Published”.
       </p>
       <SubmitButton variant="danger" confirmMessage={`Delete “${name}” and all of its sizes? This cannot be undone.`}>
         Delete product
       </SubmitButton>
-      {state?.error ? <p role="alert" className="mt-2 text-sm text-maroon">{state.error}</p> : null}
+      {state?.error ? <p role="alert" className="mt-2 text-sm text-danger">{state.error}</p> : null}
     </form>
   );
 }

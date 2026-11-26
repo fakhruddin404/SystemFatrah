@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { isHttpsUrl } from '@/lib/media';
+import { MAX_IMAGES } from '@/lib/images';
 
 export type FieldErrors = Record<string, string>;
 
@@ -32,12 +33,59 @@ const amount = (label: string) =>
     .refine((v) => v === '' || /^\d{1,7}(\.\d{1,2})?$/.test(v), `${label} must look like 180 or 180.50`)
     .transform(Number);
 
-const httpsImageUrl = text(2000)
-  .refine((v) => v.length > 0, 'Image is required')
-  .refine((v) => v === '' || isHttpsUrl(v), 'Image must be a valid https:// URL');
+/** Parses a JSON string field (the photo manager submits its lists as JSON). Missing means empty. */
+const jsonList = z
+  .string()
+  .optional()
+  .transform((raw, ctx): unknown => {
+    if (!raw || raw.trim() === '') return [];
+    try {
+      return JSON.parse(raw);
+    } catch {
+      ctx.addIssue({ code: 'custom', message: 'Photos data is invalid' });
+      return z.NEVER;
+    }
+  });
+
+/** 1 to MAX_IMAGES distinct https links, in display order; the first is the cover. */
+const photoUrls = jsonList.pipe(
+  z
+    .array(
+      z
+        .string()
+        .trim()
+        .max(2000, 'A photo link is too long')
+        .refine(isHttpsUrl, 'Each photo must be a valid https:// link')
+    )
+    .min(1, 'Add at least one photo')
+    .max(MAX_IMAGES, `Use ${MAX_IMAGES} photos or fewer`)
+    .refine((urls) => new Set(urls).size === urls.length, 'The same photo was added twice')
+);
+
+/** Public ids of photos uploaded through the admin (a subset of the photos). */
+const uploadedIds = jsonList.pipe(
+  z.array(z.string().trim().min(1).max(300)).max(MAX_IMAGES, `Use ${MAX_IMAGES} photos or fewer`)
+);
 
 const CLOUDINARY_PREFIX = 'https://res.cloudinary.com/';
 
+/** Every uploaded id must belong to a Cloudinary link in the list. */
+function checkUploadedIds(
+  value: { imageUrls: string[]; cloudinaryPublicIds: string[] },
+  ctx: z.RefinementCtx
+): void {
+  for (const id of value.cloudinaryPublicIds) {
+    const matches = value.imageUrls.some((url) => url.startsWith(CLOUDINARY_PREFIX) && url.includes(id));
+    if (!matches) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['imageUrls'],
+        message: 'An uploaded photo must be a Cloudinary link',
+      });
+      return;
+    }
+  }
+}
 // --- Ready stock -------------------------------------------------------------
 
 export const ReadyStockInput = z
@@ -47,19 +95,11 @@ export const ReadyStockInput = z
     descriptionMs: nullableText(1000),
     priceMyr: amount('Price'),
     sizeLabel: nullableText(40),
-    imageUrl: httpsImageUrl,
-    cloudinaryPublicId: nullableText(300),
+    imageUrls: photoUrls,
+    cloudinaryPublicIds: uploadedIds,
     status: z.enum(['available', 'sold']).optional().default('available'),
   })
-  .superRefine((value, ctx) => {
-    if (value.cloudinaryPublicId && !value.imageUrl.startsWith(CLOUDINARY_PREFIX)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['imageUrl'],
-        message: 'An uploaded image must be a Cloudinary URL',
-      });
-    }
-  });
+  .superRefine(checkUploadedIds);
 
 export type ReadyStockInput = z.infer<typeof ReadyStockInput>;
 
@@ -146,8 +186,8 @@ export const ProductInput = z.object({
   descriptionEn: requiredText('English description', 500),
   descriptionMs: requiredText('Malay description', 500),
   priceMyr: amount('Price'),
-  imageUrl: httpsImageUrl,
-  cloudinaryPublicId: nullableText(300),
+  imageUrls: photoUrls,
+  cloudinaryPublicIds: uploadedIds,
   bg: text(7)
     .transform((v) => (v === '' ? '#8B3A3A' : v))
     .refine((v) => /^#[0-9a-fA-F]{6}$/.test(v), 'Accent colour must look like #8B3A3A'),
@@ -162,7 +202,7 @@ export const ProductInput = z.object({
     .transform((v) => v === 'on' || v === 'true'),
   details: text(2000).transform(parseDetailsText),
   sizes: sizesJson,
-});
+}).superRefine(checkUploadedIds);
 
 export type ProductInput = z.infer<typeof ProductInput>;
 
