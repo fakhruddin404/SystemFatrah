@@ -144,6 +144,37 @@ test.describe('language toggle', () => {
     expect(await descLocator.allInnerTexts()).toEqual(en);
   });
 
+  test('product page description and option label follow the selected language', async ({ page }) => {
+    const hrefs = await page.locator('#collection a[href^="/products/"]').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('href') as string)
+    );
+    test.skip(hrefs.length === 0, 'No products rendered (fail-soft state)');
+
+    let checkedOptions = false;
+    for (const href of [...new Set(hrefs)]) {
+      await page.goto(href);
+      const description = page.getByTestId('product-description');
+      await expect(description).toHaveCount(1);
+
+      const hasOptions = (await page.getByRole('radiogroup').count()) > 0;
+      if (hasOptions) {
+        checkedOptions = true;
+        await expect(page.getByRole('radiogroup', { name: 'Option' })).toBeVisible();
+      }
+
+      const en = await description.innerText();
+      await toggle(page);
+      if (hasOptions) {
+        await expect(page.getByRole('radiogroup', { name: 'Pilihan' })).toBeVisible();
+        await expect(page.getByText('Saiz', { exact: true })).toHaveCount(0);
+      }
+      await expect(description).toHaveCount(1);
+      expect((await description.innerText()).trim().length).toBeGreaterThan(0);
+      await toggle(page);
+      await expect(description).toHaveText(en);
+    }
+    test.info().annotations.push({ type: 'coverage', description: `options=${checkedOptions}` });
+  });
   test('cart drawer (empty and with an item) switches language', async ({ page }) => {
     await openCart(page);
     await expectLanguage(page, 'en', HOME_COMPONENT_PAIRS.filter((p) => p.key.startsWith('drawer')));
@@ -155,9 +186,9 @@ test.describe('language toggle', () => {
     await expect(page.getByRole('complementary', { name: 'Shopping cart' })).toHaveClass(/translate-x-full/);
 
     // Pre-order cards only: the lead-time note is checked below and applies to pre-order items.
-    // (Cards for products with sizes have no quick add, so this needs a one-size product.)
+    // (Cards for products with options have no quick add, so this needs a product without options.)
     const addButtons = page.locator('#collection').getByRole('button', { name: '+ Add to Cart' });
-    test.skip((await addButtons.count()) === 0, 'No one-size pre-order products rendered; cannot populate cart');
+    test.skip((await addButtons.count()) === 0, 'No pre-order products without options rendered; cannot populate cart');
     // The button lives in a hover overlay that only takes clicks on hover-capable devices, so hover the
     // card first (as a visitor would). Wait for the scroll-reveal animation to finish so it is not moving.
     const addButton = addButtons.first();

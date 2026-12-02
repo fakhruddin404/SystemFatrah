@@ -8,7 +8,7 @@ export default async function AdminProductsPage() {
   const { supabase } = await requireAdmin();
   const { data, error } = await supabase
     .from('products')
-    .select('id, name, price_myr, image_url, image_urls, is_published, sort_order, product_sizes(id)')
+    .select('id, name, price_myr, image_url, image_urls, is_published, sort_order, product_options(id)')
     .order('sort_order', { ascending: true })
     .order('id', { ascending: true });
 
@@ -20,7 +20,7 @@ export default async function AdminProductsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-medium mb-1">Pre-order products</h1>
-          <p className="text-sm text-steel">Designs customers can order in the size they choose.</p>
+          <p className="text-sm text-steel">Designs customers can order, with optional choices such as size or material.</p>
         </div>
         <Link
           href="/admin/products/new"
@@ -45,7 +45,7 @@ export default async function AdminProductsPage() {
                 <p className="font-serif text-lg font-medium leading-tight">{p.name}</p>
                 <p className="text-xs text-steel">
                   {p.id} · {formatMyr(Number(p.price_myr))} ·{' '}
-                  {(p.product_sizes?.length ?? 0) > 0 ? `${p.product_sizes?.length} sizes` : 'One size'} ·{' '}
+                  {(p.product_options?.length ?? 0) > 0 ? `${p.product_options?.length} options` : 'No options'} ·{' '}
                   {resolveImageUrls(p).length} {resolveImageUrls(p).length === 1 ? 'photo' : 'photos'}
                 </p>
               </div>

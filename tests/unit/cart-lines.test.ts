@@ -15,38 +15,49 @@ import {
   totalQuantity,
   unitPriceFor,
   type CartLine,
+  variantText,
 } from '@/lib/cart-lines';
-import { SIZE_LARGE, SIZE_SMALL, product, readyItem, readyItemOneSize, sizedProduct } from './fixtures';
+import {
+  OPTION_LARGE,
+  OPTION_PELIKAT,
+  OPTION_SMALL,
+  materialProduct,
+  product,
+  readyItem,
+  readyItemOneSize,
+  sizedProduct,
+} from './fixtures';
 
 describe('line keys', () => {
-  it('distinguish products and sizes', () => {
+  it('distinguish products and options', () => {
     expect(preorderKey('p1', null)).toBe('po:p1:none');
-    expect(preorderKey('p4', 'size-s')).toBe('po:p4:size-s');
-    expect(preorderKey('p4', 'size-s')).not.toBe(preorderKey('p4', 'size-l'));
+    expect(preorderKey('p4', 'opt-s')).toBe('po:p4:opt-s');
+    expect(preorderKey('p4', 'opt-s')).not.toBe(preorderKey('p4', 'opt-l'));
     expect(readyKey('abc')).toBe('rs:abc');
   });
 });
 
 describe('unitPriceFor', () => {
-  it('uses the product price when the size has no override', () => {
-    expect(unitPriceFor(sizedProduct, SIZE_SMALL)).toBe(620);
+  it('uses the product price when the option has no override', () => {
+    expect(unitPriceFor(sizedProduct, OPTION_SMALL)).toBe(620);
     expect(unitPriceFor(product, null)).toBe(480);
   });
 
-  it('uses the size override when set', () => {
-    expect(unitPriceFor(sizedProduct, SIZE_LARGE)).toBe(680);
+  it('uses the option price when set', () => {
+    expect(unitPriceFor(sizedProduct, OPTION_LARGE)).toBe(680);
+    expect(unitPriceFor(materialProduct, OPTION_PELIKAT)).toBe(520);
   });
 });
 
 describe('building lines', () => {
-  it('snapshots a pre-order line with its size and price', () => {
-    const line = buildPreorderLine(sizedProduct, SIZE_LARGE, 2);
+  it('snapshots a pre-order line with its option and price', () => {
+    const line = buildPreorderLine(sizedProduct, OPTION_LARGE, 2);
     expect(line).toMatchObject({
       kind: 'preorder',
-      key: 'po:p4:size-l',
+      key: 'po:p4:opt-l',
       productId: 'p4',
-      sizeId: 'size-l',
-      sizeLabel: 'Large',
+      optionId: 'opt-l',
+      optionLabel: 'Large',
       unitPriceMyr: 680,
       quantity: 2,
     });
@@ -72,18 +83,36 @@ describe('building lines', () => {
   });
 });
 
-describe('addLine', () => {
-  it('merges pre-order lines with the same key', () => {
+describe('variantText', () => {
+  it('labels a pre-order option in both languages', () => {
+    const line = buildPreorderLine(materialProduct, OPTION_PELIKAT);
+    expect(variantText(line, 'en')).toBe('Option: Kain Pelikat');
+    expect(variantText(line, 'ms')).toBe('Pilihan: Kain Pelikat');
+  });
+
+  it('labels a ready-stock bag with its size', () => {
+    const line = buildReadyStockLine(readyItem);
+    expect(variantText(line, 'en')).toBe('Size: Medium');
+    expect(variantText(line, 'ms')).toBe('Saiz: Medium');
+  });
+
+  it('is null when there is nothing to show', () => {
+    expect(variantText(buildPreorderLine(product, null), 'en')).toBeNull();
+    expect(variantText(buildReadyStockLine(readyItemOneSize), 'ms')).toBeNull();
+  });
+});
+
+describe('addLine', () => {  it('merges pre-order lines with the same key', () => {
     const a = buildPreorderLine(product, null, 1);
     const lines = addLine(addLine([], a), buildPreorderLine(product, null, 2));
     expect(lines).toHaveLength(1);
     expect(lines[0].quantity).toBe(3);
   });
 
-  it('keeps different sizes of one product as separate lines', () => {
+  it('keeps different options of one product as separate lines', () => {
     const lines = addLine(
-      addLine([], buildPreorderLine(sizedProduct, SIZE_SMALL)),
-      buildPreorderLine(sizedProduct, SIZE_LARGE)
+      addLine([], buildPreorderLine(sizedProduct, OPTION_SMALL)),
+      buildPreorderLine(sizedProduct, OPTION_LARGE)
     );
     expect(lines).toHaveLength(2);
   });

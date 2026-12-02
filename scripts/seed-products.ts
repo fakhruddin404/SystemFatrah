@@ -1,11 +1,11 @@
 /**
- * SEED-ONLY. Idempotent CSV -> Supabase upsert for products, sizes and sample ready stock.
+ * SEED-ONLY. Idempotent CSV -> Supabase upsert for products, options and sample ready stock.
  *
  * Runs locally via `npm run seed [path-to-products-csv] [--confirm-production]`. Must never be
  * imported by app/, components/, or lib/ runtime code (it uses the service-role key).
  *
  * Which project it touches is controlled by SUPABASE_TARGET in .env.local:
- *   - staging:    seeds products, sizes and sample ready-stock bags
+ *   - staging:    seeds products, options and sample ready-stock bags
  *   - production: seeds products only, and only with --confirm-production
  *
  * Products CSV source precedence: CLI path argument > GOOGLE_SHEETS_CSV_URL > the
@@ -21,7 +21,7 @@ import { parseMyr } from '../lib/money';
 import {
   SeedReadyStockInput,
   SeedRowInput,
-  SeedSizeInput,
+  SeedOptionInput,
 } from './seed-row-input';
 import {
   createServiceRoleClient,
@@ -31,7 +31,7 @@ import {
 import { TargetError, describeProject, resolveSeedTarget } from './target-guard';
 
 export type ProductInsert = TablesInsert<'products'>;
-export type SizeInsert = TablesInsert<'product_sizes'>;
+export type OptionInsert = TablesInsert<'product_options'>;
 export type ReadyStockInsert = TablesInsert<'ready_stock_items'>;
 export type RawRow = Record<string, string>;
 
@@ -111,8 +111,8 @@ export function toInsertRows(rows: SeedRowInput[]): ProductInsert[] {
   return rows.map((r, index) => ({
     id: r.id,
     name: r.name,
-    description_en: r.descriptionEn,
-    description_ms: r.descriptionMs,
+    description_en: r.descriptionEn || null,
+    description_ms: r.descriptionMs || null,
     price_myr: parseMyr(r.price),
     bg: r.bg,
     grid_class: r.gridClass,
@@ -134,8 +134,8 @@ export async function seedProducts(csvText: string, upsert: UpsertFn): Promise<n
   return upsert(toInsertRows(validation.rows));
 }
 
-/** Pure: product-sizes CSV rows -> insert rows. */
-export function toSizeRows(rows: SeedSizeInput[]): SizeInsert[] {
+/** Pure: product-options CSV rows -> insert rows. */
+export function toOptionRows(rows: SeedOptionInput[]): OptionInsert[] {
   return rows.map((r) => ({
     product_id: r.productId,
     label: r.label,
@@ -144,13 +144,13 @@ export function toSizeRows(rows: SeedSizeInput[]): SizeInsert[] {
   }));
 }
 
-export async function seedSizes(
+export async function seedOptions(
   csvText: string,
-  upsert: (rows: SizeInsert[]) => Promise<number>
+  upsert: (rows: OptionInsert[]) => Promise<number>
 ): Promise<number> {
-  const rows = validateAll(SeedSizeInput, parseCsv(csvText), 'productId');
+  const rows = validateAll(SeedOptionInput, parseCsv(csvText), 'productId');
   if (rows.length === 0) return 0;
-  return upsert(toSizeRows(rows));
+  return upsert(toOptionRows(rows));
 }
 
 /** Pure: sample ready-stock CSV rows -> insert rows. */
@@ -188,13 +188,13 @@ export function createUpsert(client: SupabaseClient<Database>): UpsertFn {
   };
 }
 
-function createSizesUpsert(client: SupabaseClient<Database>) {
-  return async (rows: SizeInsert[]): Promise<number> => {
+function createOptionsUpsert(client: SupabaseClient<Database>) {
+  return async (rows: OptionInsert[]): Promise<number> => {
     const { data, error } = await client
-      .from('product_sizes')
+      .from('product_options')
       .upsert(rows, { onConflict: 'product_id,label' })
       .select('id');
-    if (error) throw new Error(`Supabase sizes upsert failed: ${error.message}`);
+    if (error) throw new Error(`Supabase options upsert failed: ${error.message}`);
     return data?.length ?? 0;
   };
 }
@@ -245,9 +245,9 @@ async function main(): Promise<void> {
     console.log(`[seed] Upserted ${count} product(s).`);
 
     if (target === 'staging') {
-      const sizesCsv = await readFile(path.join(__dirname, 'seed-data', 'product-sizes.csv'), 'utf8');
-      const sizes = await seedSizes(sizesCsv, createSizesUpsert(client));
-      console.log(`[seed] Upserted ${sizes} size(s).`);
+      const optionsCsv = await readFile(path.join(__dirname, 'seed-data', 'product-options.csv'), 'utf8');
+      const options = await seedOptions(optionsCsv, createOptionsUpsert(client));
+      console.log(`[seed] Upserted ${options} option(s).`);
 
       const stockCsv = await readFile(path.join(__dirname, 'seed-data', 'ready-stock.csv'), 'utf8');
       const stock = await seedReadyStock(stockCsv, createReadyStockUpsert(client));

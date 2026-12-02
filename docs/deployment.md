@@ -56,7 +56,7 @@ The admin-RLS integration test (`admin-rls.integration.test.ts`) needs the servi
 
 - The deployed app uses the **anon key plus the signed-in admin's session**. Row-level security allows public reads of published products and **available** ready-stock bags, and allows writes only to users on the `admin_users` list.
 - `SUPABASE_SERVICE_ROLE_KEY` must never be set in any Vercel environment or GitHub secret. It lives only in a developer's local `.env.local` and is used by `npm run seed` and the admin-RLS integration test.
-- Local scripts read `SUPABASE_TARGET` (`staging` or `production`) and refuse to run without it. Seeding production also needs `--confirm-production`, and sample ready-stock bags and sizes are never seeded to production.
+- Local scripts read `SUPABASE_TARGET` (`staging` or `production`) and refuse to run without it. Seeding production also needs `--confirm-production`, and sample ready-stock bags and product options are never seeded to production.
 
 ## Rollout checklist
 
@@ -66,11 +66,15 @@ Do staging first, verify, then repeat for production.
 
 - [ ] Back up the project (Dashboard → Database → Backups).
 - [ ] Apply, in order, the files in `supabase/migrations/`:
-  `20261109000100_products_pricing_sizes.sql`, `20261109000200_ready_stock_items.sql`, `20261109000300_admin_users.sql`, `20261114000100_multiple_images.sql`.
-  The last one adds `image_urls` and `cloudinary_public_ids` to `products` and `ready_stock_items` (photo list, first photo is the cover), backfills them from the old single image, and keeps the old `image_url` equal to the first photo with a trigger. **Apply it to staging, verify, then to production, before merging to `main`.**
+  `20261109000100_products_pricing_sizes.sql`, `20261109000200_ready_stock_items.sql`, `20261109000300_admin_users.sql`, `20261114000100_multiple_images.sql`, `20261115000100_rename_product_sizes_to_options.sql`, `20261115000200_product_descriptions_optional.sql`.
+  - `20261114000100` adds `image_urls` and `cloudinary_public_ids` to `products` and `ready_stock_items` (photo list, first photo is the cover), backfills them from the old single image, and keeps the old `image_url` equal to the first photo with a trigger. **Apply it to staging, verify, then to production, before merging to `main`.**
+  - `20261115000200` lets a product have a description in only one language (`description_en` and `description_ms` become nullable, with a check that at least one is filled in). It changes no data and the previous code keeps working with it.
+  - `20261115000100` renames the child table `product_sizes` to `product_options` (same columns and rows, so existing S/M/L rows keep their labels and become options). **It is not backward compatible**: the previous deployment reads `product_sizes`, so until the new code is live its product lists can come up empty. Apply it **right before the matching deploy** (staging: just before the preview of the new commit; production: just before merging to `main`), then check the site as soon as the deploy finishes. The reverse renames are in the comment at the bottom of the file.
 - [ ] Run `notify pgrst, 'reload schema';` in the SQL editor.
 - [ ] Spot-check: `select id, price, price_myr from products;` (every `price_myr` is filled in).
 - [ ] Spot-check photos: `select id, image_url, image_urls from ready_stock_items;` (`image_urls` has at least one entry and its first entry equals `image_url`).
+- [ ] Spot-check options: `select product_id, label, price_override_myr from product_options order by product_id, sort_order;` (your old sizes are all there).
+- [ ] Spot-check descriptions: `select id, description_en is null as no_en, description_ms is null as no_ms from products;` (no row is missing both).
 - [ ] Regenerate types if the schema changed: `supabase gen types typescript --linked > lib/supabase/database.types.ts`.
 
 **2. Admin access (in each project)**
@@ -90,6 +94,8 @@ Do staging first, verify, then repeat for production.
 - [ ] Check the homepage, `/pre-order`, `/ready-stock`, `/about`, a product page, and `/craft` redirecting to `/about`.
 - [ ] Sign in at `/admin/login`, add a ready-stock bag, see it on `/ready-stock`, mark it sold, confirm it disappears, delete it.
 - [ ] Open a bag in the admin, add two or three photos (paste links, or upload files), reorder them with the arrows, make a different photo the cover, save, and confirm the public card shows the new cover with a photo-count badge and the detail page shows every photo.
+- [ ] Open a pre-order product in the admin. Add two options (for example `Kain Batik` and `Kain Pelikat`, one with its own price), save, and on the product page confirm the selector is labelled **Option** (**Pilihan** in BM), the add button stays disabled until one is chosen, and the WhatsApp message says `(Option: Kain Pelikat)` / `(Pilihan: Kain Pelikat)`.
+- [ ] Save a product with only the Bahasa Melayu description. Confirm its page and card show that text in both languages, and that a product with both descriptions switches with the EN / BM toggle.
 - [ ] Upload an image from the admin and confirm it appears under the right Cloudinary folder (`fat-rahz/production` on prod). Remove an uploaded photo, save, and confirm the file is gone from Cloudinary.
 
 **5. Final cleanup migration (only after step 4 passes on that project)**
@@ -109,6 +115,11 @@ Do staging first, verify, then repeat for production.
 - The same link cannot be added twice to one item. When two photos come from the same Cloudinary file, vary a transformation segment (for example `/w_1200/` and `/w_800/`) so the links differ.
 - Uploaded files are deleted from Cloudinary when they are removed from an item and the item is saved, or when the item is deleted. Pasted links are never deleted.
 
+## Admin options and descriptions
+
+- **Options** are the choices a customer makes on a pre-order product: sizes (S, M, L), materials (Kain Batik, Kain Pelikat) or any other tag, up to 20 per product with different labels. Each option may have its own price; leave it empty to use the product price. A product with no options has nothing to choose. Ready-stock bags are one-of-a-kind, so they keep a single optional **Size** field instead.
+- **Descriptions** are entered per language: **Description (Bahasa Melayu)** and **Description (English)**. A product needs at least one; a bag may have none. The site shows the description for the language the visitor selected and falls back to the other language when one is blank.
+
 ## Theme
 
 The storefront uses a fixed six-colour palette (Midnight, Deep Slate, Muted Slate, Steel Grey, Cool Silver, Light Mist). It is defined in `app/globals.css` and read by `tailwind.config.ts`, so it needs **no environment variable** and no deployment setting. The admin area additionally uses one red for Delete buttons and error messages.
@@ -125,7 +136,7 @@ Node 22+ is required (`@supabase/*` packages declare `engines: node >=22`). The 
 
 - `Node.js detected but native WebSocket not found`: the code is running on Node < 22. Check `.nvmrc`, the workflow `setup-node` step, and the Vercel Node.js Version setting.
 - `new row violates row-level security policy` during `npm run seed`: the wrong key is in use. `.env.local` has the anon key where the `service_role` key is needed for `SUPABASE_SERVICE_ROLE_KEY`.
-- `Could not find the table ... in the schema cache` or `column ... does not exist`: a migration has not been applied, or PostgREST has not reloaded. Apply the files in `supabase/migrations/`, then run `notify pgrst, 'reload schema';`. Until then the public pages fail soft and render empty.
+- `Could not find the table ... in the schema cache` or `column ... does not exist`: a migration has not been applied, or PostgREST has not reloaded. Apply the files in `supabase/migrations/`, then run `notify pgrst, 'reload schema';`. Until then the public pages fail soft and render empty. Seeing this for `product_options` means `20261115000100` is missing; for `product_sizes` it means the database is ahead of the deployed code (deploy the new code, or apply the reverse renames in that file).
 - `SUPABASE_TARGET is not set`: add `SUPABASE_TARGET=staging` (or `production`) to `.env.local`.
 - Admin shows "This account does not have admin access": the user exists but is not in `public.admin_users` in *this* project. Insert their id.
 - Admin image upload says it is not configured: `CLOUDINARY_URL` is missing or malformed (expected `cloudinary://<api_key>:<api_secret>@<cloud_name>`). Pasting an image link still works.

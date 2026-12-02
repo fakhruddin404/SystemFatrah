@@ -30,7 +30,7 @@ export function resolveSeedTarget(env: NodeJS.ProcessEnv, confirmProduction: boo
   if (target === 'production' && !confirmProduction) {
     throw new TargetError(
       'SUPABASE_TARGET=production: re-run with --confirm-production to seed the production project. ' +
-        'Sample ready-stock bags and sizes are never seeded to production.'
+        'Sample ready-stock bags and options are never seeded to production.'
     );
   }
   return target;

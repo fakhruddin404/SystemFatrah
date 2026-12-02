@@ -142,20 +142,21 @@ export function detailsToText(details: Record<string, string> | null): string {
   return details ? Object.entries(details).map(([k, v]) => `${k}: ${v}`).join('\n') : '';
 }
 
-export const SizeInput = z.object({
+/** One choice of a pre-order product: a size (S, M, L), a material (Kain Batik) or any other tag. */
+export const OptionInput = z.object({
   id: z.uuid().nullable().optional(),
-  label: z.string().trim().min(1, 'Size label is required').max(40, 'Size label is too long'),
+  label: z.string().trim().min(1, 'Option label is required').max(40, 'Option label is too long'),
   priceOverrideMyr: z
     .number()
-    .min(0, 'Size price cannot be negative')
+    .min(0, 'Option price cannot be negative')
     .max(9_999_999)
     .nullable(),
   sortOrder: z.number().int().min(0).max(1000),
 });
 
-export type SizeInput = z.infer<typeof SizeInput>;
+export type OptionInput = z.infer<typeof OptionInput>;
 
-const sizesJson = z
+const optionsJson = z
   .string()
   .optional()
   .transform((raw, ctx) => {
@@ -163,14 +164,14 @@ const sizesJson = z
     try {
       return JSON.parse(raw) as unknown;
     } catch {
-      ctx.addIssue({ code: 'custom', message: 'Sizes data is invalid' });
+      ctx.addIssue({ code: 'custom', message: 'Options data is invalid' });
       return z.NEVER;
     }
   })
-  .pipe(z.array(SizeInput).max(20, 'Use 20 sizes or fewer'))
+  .pipe(z.array(OptionInput).max(20, 'Use 20 options or fewer'))
   .refine(
-    (sizes) => new Set(sizes.map((s) => s.label.toLowerCase())).size === sizes.length,
-    'Size labels must be different from each other'
+    (options) => new Set(options.map((o) => o.label.toLowerCase())).size === options.length,
+    'Option labels must be different from each other'
   );
 
 const productId = text(60).refine(
@@ -180,11 +181,25 @@ const productId = text(60).refine(
 
 export const ProductIdInput = z.object({ id: productId });
 
+/** Products need a description in at least one language; the storefront falls back to the other. */
+function checkDescriptionPresent(
+  value: { descriptionEn: string | null; descriptionMs: string | null },
+  ctx: z.RefinementCtx
+): void {
+  if (value.descriptionEn === null && value.descriptionMs === null) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['descriptionMs'],
+      message: 'Add a description in at least one language',
+    });
+  }
+}
+
 export const ProductInput = z.object({
   id: productId,
   name: requiredText('Name', 120),
-  descriptionEn: requiredText('English description', 500),
-  descriptionMs: requiredText('Malay description', 500),
+  descriptionEn: nullableText(500),
+  descriptionMs: nullableText(500),
   priceMyr: amount('Price'),
   imageUrls: photoUrls,
   cloudinaryPublicIds: uploadedIds,
@@ -201,8 +216,10 @@ export const ProductInput = z.object({
     .optional()
     .transform((v) => v === 'on' || v === 'true'),
   details: text(2000).transform(parseDetailsText),
-  sizes: sizesJson,
-}).superRefine(checkUploadedIds);
+  options: optionsJson,
+})
+  .superRefine(checkUploadedIds)
+  .superRefine(checkDescriptionPresent);
 
 export type ProductInput = z.infer<typeof ProductInput>;
 

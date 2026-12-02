@@ -2,13 +2,22 @@ import { describe, it, expect } from 'vitest';
 import { buildWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
 import { buildPreorderLine, buildReadyStockLine, type CartLine } from '@/lib/cart-lines';
 import { WHATSAPP_NUMBER } from '@/lib/site';
-import { SIZE_LARGE, product, readyItem, readyItemOneSize, sizedProduct } from './fixtures';
+import {
+  OPTION_BATIK,
+  OPTION_LARGE,
+  OPTION_PELIKAT,
+  materialProduct,
+  product,
+  readyItem,
+  readyItemOneSize,
+  sizedProduct,
+} from './fixtures';
 
 const preorderOnly: CartLine[] = [buildPreorderLine(product, null, 2)];
 const readyOnly: CartLine[] = [buildReadyStockLine(readyItem), buildReadyStockLine(readyItemOneSize)];
 const mixed: CartLine[] = [
   buildReadyStockLine(readyItem),
-  buildPreorderLine(sizedProduct, SIZE_LARGE, 3),
+  buildPreorderLine(sizedProduct, OPTION_LARGE, 3),
 ];
 
 describe('buildWhatsAppMessage (English)', () => {
@@ -40,10 +49,12 @@ describe('buildWhatsAppMessage (English)', () => {
     expect(message).not.toContain('Pre-order');
   });
 
-  it('formats a mixed cart with both sections, sizes and the size price', () => {
+  it('formats a mixed cart with both sections, the option and its price', () => {
     const message = buildWhatsAppMessage(mixed, 'en');
     expect(message.indexOf('Ready stock')).toBeLessThan(message.indexOf('Pre-order'));
-    expect(message).toContain('• Kembara Weekender (Size: Large) x3 — RM 680');
+    expect(message).toContain('• [RS-0042] Pesisir Sling (Size: Medium) — RM 180');
+    expect(message).toContain('• Kembara Weekender (Option: Large) x3 — RM 680');
+    expect(message).not.toContain('(Size: Large)');
     expect(message).toContain('Subtotal: RM 2220.00');
     expect(message).toContain('allow 2–4 weeks');
   });
@@ -92,7 +103,9 @@ describe('buildWhatsAppMessage (Bahasa Melayu)', () => {
     expect(message).toContain('Assalamualaikum Fat_Rahz Batik! Saya ingin memesan:');
     expect(message).toContain('Stok sedia ada (satu-satunya)');
     expect(message).toContain('Pra-tempah');
-    expect(message).toContain('(Saiz: Large)');
+    expect(message).toContain('(Saiz: Medium)'); // ready-stock bag keeps its size
+    expect(message).toContain('(Pilihan: Large)'); // pre-order choice
+    expect(message).not.toContain('(Saiz: Large)');
     expect(message).toContain('Jumlah kecil: RM 2220.00');
     expect(message).toContain('Kos penghantaran akan disahkan melalui WhatsApp.');
     expect(message).toContain('tempoh 2–4 minggu');
@@ -104,6 +117,29 @@ describe('buildWhatsAppMessage (Bahasa Melayu)', () => {
   });
 });
 
+describe('options that are not sizes', () => {
+  const lines: CartLine[] = [
+    buildPreorderLine(materialProduct, OPTION_PELIKAT, 1),
+    buildPreorderLine(materialProduct, OPTION_BATIK, 2),
+  ];
+
+  it('shows the chosen material in English', () => {
+    const message = buildWhatsAppMessage(lines, 'en');
+    expect(message).toContain('• Sarung Tote (Option: Kain Pelikat) x1 — RM 520');
+    expect(message).toContain('• Sarung Tote (Option: Kain Batik) x2 — RM 480');
+    expect(message).toContain('Subtotal: RM 1480.00');
+  });
+
+  it('shows the chosen material in Bahasa Melayu', () => {
+    const message = buildWhatsAppMessage(lines, 'ms');
+    expect(message).toContain('• Sarung Tote (Pilihan: Kain Pelikat) x1 — RM 520');
+    expect(message).not.toContain('Option:');
+  });
+
+  it('adds nothing for a pre-order product with no option chosen', () => {
+    expect(buildWhatsAppMessage(preorderOnly, 'en')).not.toMatch(/\((Option|Size|Pilihan|Saiz):/);
+  });
+});
 describe('buildWhatsAppUrl', () => {
   it('targets the business number with the encoded message', () => {
     const url = new URL(buildWhatsAppUrl(mixed, 'en'));

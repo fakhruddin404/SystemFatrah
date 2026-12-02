@@ -11,7 +11,7 @@ export function revalidateReadyStock(): void {
   revalidatePath('/ready-stock/[code]', 'page');
 }
 
-/** Call after any change to pre-order products or their sizes. */
+/** Call after any change to pre-order products or their options. */
 export function revalidateProducts(): void {
   revalidateTag(CACHE_TAGS.products);
   revalidatePath('/');

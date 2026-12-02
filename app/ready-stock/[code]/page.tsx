@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchReadyStockByCode } from '@/lib/ready-stock';
+import { pickLocalized } from '@/lib/localized';
+import LocalizedText from '@/components/LocalizedText';
 import ReadyStockActions from '@/components/ReadyStockActions';
 import ImageGallery from '@/components/ImageGallery';
 import StatusBadge from '@/components/StatusBadge';
@@ -19,7 +21,9 @@ export async function generateMetadata({ params }: PageProps) {
   if (!item) return {};
   return {
     title: `${item.name} (${item.code})`,
-    description: item.descriptionEn ?? `${item.name}, a one-of-a-kind Terengganu batik bag.`,
+    description:
+      pickLocalized(item.descriptionEn, item.descriptionMs, 'en') ||
+      `${item.name}, a one-of-a-kind Terengganu batik bag.`,
   };
 }
 
@@ -57,12 +61,12 @@ export default async function ReadyStockDetailPage({ params }: PageProps) {
               </h1>
               <div className="text-2xl font-serif text-midnight mb-6">{item.price}</div>
 
-              {item.descriptionEn ? (
-                <p className="text-steel leading-relaxed mb-2 text-[15px]">{item.descriptionEn}</p>
-              ) : null}
-              {item.descriptionMs ? (
-                <p className="text-steel leading-relaxed mb-6 text-[15px] italic">{item.descriptionMs}</p>
-              ) : null}
+              <LocalizedText
+                en={item.descriptionEn}
+                ms={item.descriptionMs}
+                testId="ready-description"
+                className="text-steel leading-relaxed mb-6 text-[15px]"
+              />
 
               <dl className="mb-6 grid grid-cols-[auto,1fr] gap-x-6 gap-y-1.5 text-sm">
                 <dt className="font-medium text-midnight">Size / Saiz</dt>

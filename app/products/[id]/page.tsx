@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { fetchProducts, fetchProductById } from '@/lib/products';
 import { priceLabel } from '@/lib/pricing';
 import { PREORDER_LEAD_TIME } from '@/lib/site';
+import { pickLocalized } from '@/lib/localized';
+import LocalizedText from '@/components/LocalizedText';
 import ProductPurchasePanel from '@/components/ProductPurchasePanel';
 import ImageGallery from '@/components/ImageGallery';
 import MediaImage from '@/components/MediaImage';
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: PageProps) {
   if (!product) return {};
   return {
     title: product.name,
-    description: product.descriptionEn,
+    description: pickLocalized(product.descriptionEn, product.descriptionMs, 'en'),
   };
 }
 
@@ -70,12 +72,12 @@ export default async function ProductPage({ params }: PageProps) {
                 {product.name}
               </h1>
 
-              <p className="text-steel leading-relaxed mb-2 text-[15px]">
-                {product.descriptionEn}
-              </p>
-              <p className="text-steel leading-relaxed mb-6 text-[15px] italic">
-                {product.descriptionMs}
-              </p>
+              <LocalizedText
+                en={product.descriptionEn}
+                ms={product.descriptionMs}
+                testId="product-description"
+                className="text-steel leading-relaxed mb-6 text-[15px]"
+              />
 
               {detailEntries.length > 0 ? (
                 <dl className="mb-6 grid grid-cols-[auto,1fr] gap-x-6 gap-y-1.5 text-sm">

@@ -30,7 +30,7 @@ export type Database = {
         }
         Relationships: []
       }
-      product_sizes: {
+      product_options: {
         Row: {
           created_at: string
           id: string
@@ -63,7 +63,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "product_sizes_product_id_fkey"
+            foreignKeyName: "product_options_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
@@ -80,8 +80,8 @@ export type Database = {
           /** Public ids of images uploaded through the admin (a subset of image_urls). */
           cloudinary_public_ids: string[]
           created_at: string
-          description_en: string
-          description_ms: string
+          description_en: string | null
+          description_ms: string | null
           details: Json | null
           grid_class: string
           id: string
@@ -103,8 +103,8 @@ export type Database = {
           cloudinary_public_id?: string | null
           cloudinary_public_ids?: string[]
           created_at?: string
-          description_en: string
-          description_ms: string
+          description_en?: string | null
+          description_ms?: string | null
           details?: Json | null
           grid_class: string
           id: string
@@ -123,8 +123,8 @@ export type Database = {
           cloudinary_public_id?: string | null
           cloudinary_public_ids?: string[]
           created_at?: string
-          description_en?: string
-          description_ms?: string
+          description_en?: string | null
+          description_ms?: string | null
           details?: Json | null
           grid_class?: string
           id?: string
@@ -235,7 +235,7 @@ export type TablesUpdate<
 
 /** snake_case row shape of public.products, used by the data layer and seed script. */
 export type ProductRow = Database['public']['Tables']['products']['Row']
-export type ProductSizeRow = Database['public']['Tables']['product_sizes']['Row']
+export type ProductOptionRow = Database['public']['Tables']['product_options']['Row']
 export type ReadyStockRow = Database['public']['Tables']['ready_stock_items']['Row']
 
 export type ReadyStockStatus = 'available' | 'sold'

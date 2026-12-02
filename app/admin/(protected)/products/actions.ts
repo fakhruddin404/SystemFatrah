@@ -9,7 +9,7 @@ import { revalidateProducts } from '@/lib/admin/revalidate';
 import {
   ProductIdInput,
   ProductInput,
-  type SizeInput,
+  type OptionInput,
   formDataToObject,
   parseInput,
 } from '@/lib/admin/schemas';
@@ -21,47 +21,47 @@ const UNIQUE_VIOLATION = '23505';
 
 type Supabase = SupabaseClient<Database>;
 
-/** Makes the product's sizes match `sizes`: update existing, insert new, delete removed. */
-async function syncSizes(
+/** Makes the product's options match `options`: update existing, insert new, delete removed. */
+async function syncOptions(
   supabase: Supabase,
   productId: string,
-  sizes: SizeInput[]
+  options: OptionInput[]
 ): Promise<string | null> {
   const { data: current, error: readError } = await supabase
-    .from('product_sizes')
+    .from('product_options')
     .select('id')
     .eq('product_id', productId);
   if (readError) return readError.message;
 
-  const keepIds = new Set(sizes.flatMap((s) => (s.id ? [s.id] : [])));
+  const keepIds = new Set(options.flatMap((o) => (o.id ? [o.id] : [])));
   const removeIds = (current ?? []).map((r) => r.id).filter((id) => !keepIds.has(id));
 
   if (removeIds.length > 0) {
-    const { error } = await supabase.from('product_sizes').delete().in('id', removeIds);
+    const { error } = await supabase.from('product_options').delete().in('id', removeIds);
     if (error) return error.message;
   }
 
-  for (const size of sizes.filter((s) => s.id)) {
+  for (const option of options.filter((o) => o.id)) {
     const { error } = await supabase
-      .from('product_sizes')
+      .from('product_options')
       .update({
-        label: size.label,
-        price_override_myr: size.priceOverrideMyr,
-        sort_order: size.sortOrder,
+        label: option.label,
+        price_override_myr: option.priceOverrideMyr,
+        sort_order: option.sortOrder,
       })
-      .eq('id', size.id as string)
+      .eq('id', option.id as string)
       .eq('product_id', productId);
     if (error) return error.message;
   }
 
-  const fresh = sizes.filter((s) => !s.id);
+  const fresh = options.filter((o) => !o.id);
   if (fresh.length > 0) {
-    const { error } = await supabase.from('product_sizes').insert(
-      fresh.map((s) => ({
+    const { error } = await supabase.from('product_options').insert(
+      fresh.map((o) => ({
         product_id: productId,
-        label: s.label,
-        price_override_myr: s.priceOverrideMyr,
-        sort_order: s.sortOrder,
+        label: o.label,
+        price_override_myr: o.priceOverrideMyr,
+        sort_order: o.sortOrder,
       }))
     );
     if (error) return error.message;
@@ -103,9 +103,9 @@ export async function createProduct(
     return { error: SAVE_FAILED };
   }
 
-  const sizeError = await syncSizes(admin.supabase, d.id, d.sizes);
-  if (sizeError) {
-    console.error(`[admin] createProduct sizes failed: ${sizeError}`);
+  const optionError = await syncOptions(admin.supabase, d.id, d.options);
+  if (optionError) {
+    console.error(`[admin] createProduct options failed: ${optionError}`);
     // Avoid leaving a half-saved product behind.
     await admin.supabase.from('products').delete().eq('id', d.id);
     return { error: SAVE_FAILED };
@@ -159,18 +159,18 @@ export async function updateProduct(
   }
 
   // Photos removed in this edit: delete their uploaded files (never the ones still in use).
-  // Done as soon as the product row is saved, so a later sizes error cannot leave orphans behind.
+  // Done as soon as the product row is saved, so a later options error cannot leave orphans behind.
   await destroyCloudinaryAssets(removedPublicIds(existing.cloudinary_public_ids ?? [], d.cloudinaryPublicIds));
 
-  const sizeError = await syncSizes(admin.supabase, d.id, d.sizes);
-  if (sizeError) {
-    console.error(`[admin] updateProduct sizes failed: ${sizeError}`);
-    const duplicate = sizeError.includes('product_sizes_product_id_label_key');
+  const optionError = await syncOptions(admin.supabase, d.id, d.options);
+  if (optionError) {
+    console.error(`[admin] updateProduct options failed: ${optionError}`);
+    const duplicate = optionError.includes('product_options_product_id_label_key');
     revalidateProducts();
     return {
       error: duplicate
-        ? 'Product saved, but two sizes share a label. Please use different labels.'
-        : 'Product saved, but its sizes could not be updated. Please try again.',
+        ? 'Product saved, but two options share a label. Please use different labels.'
+        : 'Product saved, but its options could not be updated. Please try again.',
     };
   }
 
@@ -195,7 +195,7 @@ export async function deleteProduct(
     .eq('id', id)
     .maybeSingle();
 
-  // Sizes are removed by the ON DELETE CASCADE foreign key.
+  // Options are removed by the ON DELETE CASCADE foreign key.
   const { error } = await admin.supabase.from('products').delete().eq('id', id);
   if (error) {
     console.error(`[admin] deleteProduct failed: ${error.message}`);

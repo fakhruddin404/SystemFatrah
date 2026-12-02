@@ -9,7 +9,7 @@ The user-facing brand name is exactly **Fat_Rahz Batik** (`SITE_NAME` in `lib/si
 ## Two ways to buy
 
 - **Ready Stock** (`/ready-stock`): each physical bag is one-of-a-kind with its own pattern and code (e.g. `RS-0042`). Quantity is always 1. Sold bags disappear from the public site immediately (RLS only exposes `status = 'available'`). Nothing is reserved when a customer taps WhatsApp; the admin marks the bag sold after confirming in chat.
-- **Pre-order** (`/pre-order`, `/products/[id]`): designs sewn to order, with optional sizes and a quantity. Lead time is 2–4 weeks and is mentioned only for pre-order items.
+- **Pre-order** (`/pre-order`, `/products/[id]`): designs sewn to order, with optional **options** and a quantity. An option is any choice the customer makes: a size (S, M, L), a material (Kain Batik, Kain Pelikat) or another tag, each with an optional price of its own. The selector is labelled **Option** (BM **Pilihan**) and the chosen option goes into the WhatsApp message as `(Option: Kain Pelikat)` / `(Pilihan: Kain Pelikat)`. Ready-stock bags keep their single **Size** field. Lead time is 2–4 weeks and is mentioned only for pre-order items.
 
 ## Photos
 
@@ -18,14 +18,14 @@ Every product and bag has an ordered list of 1 to 10 photos (`image_urls`). The 
 ## What it does
 
 - Marketing homepage (hero, showcase, "Ready now" strip, pre-order preview, banner), pre-order and ready-stock catalogs, detail pages, and an Our Story page.
-- Client-side cart with two line types (pre-order with size and quantity, ready-stock bag with code). The cart builds a message and opens a `wa.me` link. There is no payment gateway and **no delivery fee on the site**; the cart and message say the delivery fee is confirmed on WhatsApp.
+- Client-side cart with two line types (pre-order with option and quantity, ready-stock bag with code). The cart builds a message and opens a `wa.me` link. There is no payment gateway and **no delivery fee on the site**; the cart and message say the delivery fee is confirmed on WhatsApp.
 - **WhatsApp is the sole ordering and contact channel.** Follow links: Instagram `@beg_batik` and Threads `@beg_batik` (see `SOCIAL_LINKS`). No marketplace links.
 - Site-wide EN / BM toggle.
-- Protected admin (`/admin`) with full create, edit and delete for pre-order products (with sizes) and ready-stock bags, quick Available/Sold toggle, and a photo manager: paste several links or upload several files to Cloudinary, preview, reorder, make any photo the cover, remove.
+- Protected admin (`/admin`) with full create, edit and delete for pre-order products (with options) and ready-stock bags, quick Available/Sold toggle, and a photo manager: paste several links or upload several files to Cloudinary, preview, reorder, make any photo the cover, remove.
 
 ## Key conventions
 
-- All user-facing copy must exist in both `en` and `ms`. Short strings go in the `LanguageContext` dictionary; the Our Story copy is in `content/about.ts`; product descriptions carry `descriptionEn` and `descriptionMs`.
+- All user-facing copy must exist in both `en` and `ms`. Short strings go in the `LanguageContext` dictionary; the Our Story copy is in `content/about.ts`; product descriptions carry `descriptionEn` and `descriptionMs` and are shown one language at a time: the description for the active language, or the other one when it is blank (`pickLocalized`). A product needs at least one description (the admin form lists Bahasa Melayu first); a bag may have none.
 - Prices are stored as `numeric(10,2)` ringgit (`price_myr`) and shown as `RM 480` / `RM 480.50` via `formatMyr`.
 - Status badges: **Ready Stock** is a solid Deep Slate badge; **Pre-Order** is a Cool Silver outline badge.
 - Look and feel: clean light layout in the six-colour palette (Midnight, Deep Slate, Muted Slate, Steel Grey, Cool Silver, Light Mist), a dark Midnight footer, colourful batik and kain pelikat photos standing out against the neutral surfaces. The WhatsApp button is Deep Slate with the WhatsApp icon. Fully responsive from 320px to 1440px.

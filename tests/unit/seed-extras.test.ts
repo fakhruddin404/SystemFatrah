@@ -6,7 +6,7 @@ import {
   SeedValidationError,
   seedProducts,
   seedReadyStock,
-  seedSizes,
+  seedOptions,
   toInsertRows,
   validateRows,
   parseCsv,
@@ -32,20 +32,23 @@ describe('product rows', () => {
   });
 });
 
-describe('seedSizes', () => {
+describe('seedOptions', () => {
   it('maps the bundled CSV, with empty overrides as null', async () => {
     const upsert = vi.fn(async (rows: unknown[]) => rows.length);
-    const count = await seedSizes(read('product-sizes.csv'), upsert);
-    expect(count).toBe(5);
+    const count = await seedOptions(read('product-options.csv'), upsert);
+    expect(count).toBe(7);
     const rows = upsert.mock.calls[0][0] as Record<string, unknown>[];
     expect(rows[0]).toEqual({ product_id: 'p1', label: 'Medium', sort_order: 0, price_override_myr: null });
     expect(rows[4]).toEqual({ product_id: 'p4', label: 'Large', sort_order: 2, price_override_myr: 680 });
+    // Options are not only sizes: p3 varies by material.
+    expect(rows[5]).toEqual({ product_id: 'p3', label: 'Kain Batik', sort_order: 0, price_override_myr: null });
+    expect(rows[6]).toEqual({ product_id: 'p3', label: 'Kain Pelikat', sort_order: 1, price_override_myr: 260 });
   });
 
   it('aborts before writing when a row is invalid', async () => {
     const upsert = vi.fn(async (rows: unknown[]) => rows.length);
     const bad = 'productId,label,sortOrder,priceOverrideMyr\np1,,0,\n';
-    const err = await seedSizes(bad, upsert).catch((e: unknown) => e);
+    const err = await seedOptions(bad, upsert).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(SeedValidationError);
     expect((err as SeedValidationError).issue.field).toBe('label');
     expect(upsert).not.toHaveBeenCalled();
@@ -54,7 +57,7 @@ describe('seedSizes', () => {
   it('rejects a malformed price override', async () => {
     const upsert = vi.fn(async (rows: unknown[]) => rows.length);
     const bad = 'productId,label,sortOrder,priceOverrideMyr\np1,Large,1,abc\n';
-    await expect(seedSizes(bad, upsert)).rejects.toBeInstanceOf(SeedValidationError);
+    await expect(seedOptions(bad, upsert)).rejects.toBeInstanceOf(SeedValidationError);
     expect(upsert).not.toHaveBeenCalled();
   });
 });

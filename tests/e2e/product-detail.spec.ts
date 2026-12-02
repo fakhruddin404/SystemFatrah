@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Product detail e2e: both EN and MS descriptions render, plus the
- * made-to-order 2–4 week note (hardcoded English copy on the page).
+ * Product detail e2e: the description follows the EN/BM toggle (one language at a time, falling
+ * back to the other when one is blank), plus the made-to-order 2–4 week note (hardcoded English
+ * copy on the page).
  *
  * Validates: Requirements 14.7, 12.3
  */
@@ -19,8 +20,8 @@ if (existsSync('.env.local')) {
 interface Row {
   id: string;
   name: string;
-  description_en: string;
-  description_ms: string;
+  description_en: string | null;
+  description_ms: string | null;
 }
 
 async function fetchRows(): Promise<Row[] | null> {
@@ -35,25 +36,46 @@ async function fetchRows(): Promise<Row[] | null> {
   return (await res.json()) as Row[];
 }
 
+const blank = (v: string | null | undefined) => !v || v.trim() === '';
+
+/** The description a visitor should see: the active language, else the other one. */
+function expectedDescription(row: Row, lang: 'en' | 'ms'): string {
+  const [primary, secondary] = lang === 'en' ? [row.description_en, row.description_ms] : [row.description_ms, row.description_en];
+  return (blank(primary) ? secondary : primary)?.trim() ?? '';
+}
+
 async function expectMadeToOrderNote(page: Page) {
   const note = page.locator('p', { hasText: 'Made to order — allow' });
   await expect(note).toBeVisible();
   await expect(note).toContainText('2–4 weeks');
 }
 
+async function toggleLanguage(page: Page) {
+  await page.getByRole('button', { name: 'EN / BM' }).click();
+}
+
 test.describe('product detail', () => {
-  test('shows EN + MS descriptions and made-to-order note for each product', async ({ page }) => {
+  test('shows one description at a time, follows the language toggle and the made-to-order note', async ({ page }) => {
     const rows = await fetchRows();
 
     if (rows && rows.length > 0) {
       for (const row of rows) {
         await page.goto(`/products/${row.id}`);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(row.name);
-        await expect(page.getByText(row.description_en.trim(), { exact: true })).toBeVisible();
-        const ms = page.getByText(row.description_ms.trim(), { exact: true });
-        await expect(ms).toBeVisible();
-        await expect(ms).toHaveCSS('font-style', 'italic');
+        const description = page.getByTestId('product-description');
+
+        // English is the default language.
+        await expect(description).toHaveText(expectedDescription(row, 'en'));
         await expectMadeToOrderNote(page);
+
+        await toggleLanguage(page);
+        await expect(description).toHaveText(expectedDescription(row, 'ms'));
+
+        // Only one description is ever on the page, never both stacked.
+        await expect(page.getByTestId('product-description')).toHaveCount(1);
+        const en = expectedDescription(row, 'en');
+        const ms = expectedDescription(row, 'ms');
+        if (en !== ms) await expect(page.getByText(en, { exact: true })).toHaveCount(0);
       }
     } else {
       // Fallback (no Supabase env): discover a product from the homepage.
@@ -64,13 +86,28 @@ test.describe('product detail', () => {
         .getAttribute('href');
       expect(href).toMatch(/^\/products\/.+/);
       await page.goto(href!);
-      const paras = page.locator('main p.text-\\[15px\\]');
-      await expect(paras).toHaveCount(2);
-      const [en, ms] = await paras.allTextContents();
-      expect(en.trim().length).toBeGreaterThan(0);
-      expect(ms.trim().length).toBeGreaterThan(0);
+      const description = page.getByTestId('product-description');
+      await expect(description).toHaveCount(1);
+      const en = (await description.innerText()).trim();
+      expect(en.length).toBeGreaterThan(0);
+      await toggleLanguage(page);
+      await expect(description).toHaveCount(1);
+      expect((await description.innerText()).trim().length).toBeGreaterThan(0);
       await expectMadeToOrderNote(page);
     }
+  });
+
+  test('a product with a description in one language only shows it in both languages', async ({ page }) => {
+    const rows = await fetchRows();
+    const partial = rows?.find((r) => blank(r.description_en) !== blank(r.description_ms));
+    test.skip(!partial, 'No product with a single-language description in this data set');
+
+    await page.goto(`/products/${partial!.id}`);
+    const description = page.getByTestId('product-description');
+    const only = (blank(partial!.description_en) ? partial!.description_ms : partial!.description_en)!.trim();
+    await expect(description).toHaveText(only);
+    await toggleLanguage(page);
+    await expect(description).toHaveText(only);
   });
 
   test('unknown product id shows the 404 page', async ({ page }) => {

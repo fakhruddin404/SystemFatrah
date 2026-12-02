@@ -35,6 +35,14 @@ describe('seedProducts', () => {
     expect(rows[0]).not.toHaveProperty('descriptionEn');
   });
 
+  it('stores a missing description as null (p5 is Malay only)', async () => {
+    const upsert = vi.fn(async (rows: unknown[]) => rows.length);
+    await seedProducts(validCsv, upsert);
+    const rows = upsert.mock.calls[0][0] as Record<string, unknown>[];
+    expect(rows[4]).toMatchObject({ id: 'p5', description_en: null, description_ms: 'Indigo tengah malam' });
+    expect(rows[0]).toMatchObject({ description_en: 'Indigo & rust wax-dye' });
+  });
+
   it('aborts before any upsert when a middle row (p3) has a bad price', async () => {
     const lines = validCsv.trim().split(/\r?\n/);
     // lines[0] is header; p3 is lines[3]

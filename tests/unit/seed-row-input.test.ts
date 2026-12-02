@@ -47,10 +47,6 @@ describe('SeedRowInput', () => {
     ['id', '   '],
     ['name', ''],
     ['name', '   '],
-    ['descriptionEn', ''],
-    ['descriptionEn', ' \t '],
-    ['descriptionMs', ''],
-    ['descriptionMs', '   '],
     ['gridClass', ''],
     ['gridClass', '  '],
     ['aspectClass', ''],
@@ -61,6 +57,17 @@ describe('SeedRowInput', () => {
     if (!result.success) {
       expect(result.error.issues.map((i) => i.path[0])).toContain(field);
     }
+  });
+
+  it('accepts a description in only one language', () => {
+    expect(SeedRowInput.safeParse({ ...valid, descriptionEn: '' }).success).toBe(true);
+    expect(SeedRowInput.safeParse({ ...valid, descriptionMs: '   ' }).success).toBe(true);
+  });
+
+  it('rejects a row with no description in either language', () => {
+    const result = SeedRowInput.safeParse({ ...valid, descriptionEn: '', descriptionMs: ' \t ' });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.issues[0].path).toEqual(['descriptionMs']);
   });
 
   it('rejects a missing required field and names it', () => {

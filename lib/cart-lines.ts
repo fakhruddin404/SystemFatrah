@@ -1,8 +1,8 @@
-import type { Product, ProductSize } from '@/lib/products';
+import type { Product, ProductOption } from '@/lib/products';
 import type { ReadyStockItem } from '@/lib/ready-stock';
 import { fromSen, toSen } from '@/lib/money';
 
-/** Made-to-order line: quantity N, optional size. */
+/** Made-to-order line: quantity N, optional option (size, material, ...). */
 export interface PreorderLine {
   kind: 'preorder';
   key: string;
@@ -11,8 +11,8 @@ export interface PreorderLine {
   descriptionEn: string;
   descriptionMs: string;
   imageUrl: string;
-  sizeId: string | null;
-  sizeLabel: string | null;
+  optionId: string | null;
+  optionLabel: string | null;
   /** Price at the time it was added to the cart. */
   unitPriceMyr: number;
   quantity: number;
@@ -35,32 +35,46 @@ export interface ReadyStockLine {
 
 export type CartLine = PreorderLine | ReadyStockLine;
 
-export const preorderKey = (productId: string, sizeId: string | null): string =>
-  `po:${productId}:${sizeId ?? 'none'}`;
+const VARIANT_LABELS = {
+  en: { size: 'Size', option: 'Option' },
+  ms: { size: 'Saiz', option: 'Pilihan' },
+} as const;
+
+/**
+ * The customer's choice on a line, labelled for the language: "Option: Kain Pelikat" for a
+ * pre-order line, "Size: Medium" for a ready-stock bag, or null when there is nothing to show.
+ */
+export function variantText(line: CartLine, lang: 'en' | 'ms'): string | null {
+  const labels = VARIANT_LABELS[lang];
+  if (line.kind === 'preorder') return line.optionLabel ? `${labels.option}: ${line.optionLabel}` : null;
+  return line.sizeLabel ? `${labels.size}: ${line.sizeLabel}` : null;
+}
+export const preorderKey = (productId: string, optionId: string | null): string =>
+  `po:${productId}:${optionId ?? 'none'}`;
 
 export const readyKey = (itemId: string): string => `rs:${itemId}`;
 
-/** Price of a product for the chosen size (size override wins when set). */
-export function unitPriceFor(product: Product, size: ProductSize | null): number {
-  return size?.priceMyr ?? product.priceMyr;
+/** Price of a product for the chosen option (the option's own price wins when set). */
+export function unitPriceFor(product: Product, option: ProductOption | null): number {
+  return option?.priceMyr ?? product.priceMyr;
 }
 
 export function buildPreorderLine(
   product: Product,
-  size: ProductSize | null,
+  option: ProductOption | null,
   quantity = 1
 ): PreorderLine {
   return {
     kind: 'preorder',
-    key: preorderKey(product.id, size?.id ?? null),
+    key: preorderKey(product.id, option?.id ?? null),
     productId: product.id,
     name: product.name,
     descriptionEn: product.descriptionEn,
     descriptionMs: product.descriptionMs,
     imageUrl: product.imageUrl,
-    sizeId: size?.id ?? null,
-    sizeLabel: size?.label ?? null,
-    unitPriceMyr: unitPriceFor(product, size),
+    optionId: option?.id ?? null,
+    optionLabel: option?.label ?? null,
+    unitPriceMyr: unitPriceFor(product, option),
     quantity: Math.max(1, Math.floor(quantity)),
   };
 }

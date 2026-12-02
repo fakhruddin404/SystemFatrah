@@ -1,4 +1,4 @@
-import { type CartLine, hasPreorderLine, subtotalMyr } from '@/lib/cart-lines';
+import { type CartLine, hasPreorderLine, subtotalMyr, variantText } from '@/lib/cart-lines';
 import { formatMyr } from '@/lib/money';
 import { PREORDER_LEAD_TIME, SITE_NAME, whatsappUrl } from '@/lib/site';
 
@@ -9,7 +9,6 @@ const COPY = {
     greeting: `Hello ${SITE_NAME}! I would like to order:`,
     readyHeading: 'Ready stock (one-of-a-kind)',
     preorderHeading: 'Pre-order',
-    size: 'Size',
     subtotal: 'Subtotal',
     delivery: 'Delivery fee will be confirmed on WhatsApp.',
     leadTime: `Pre-order items are made to order — allow ${PREORDER_LEAD_TIME.en}.`,
@@ -19,7 +18,6 @@ const COPY = {
     greeting: `Assalamualaikum ${SITE_NAME}! Saya ingin memesan:`,
     readyHeading: 'Stok sedia ada (satu-satunya)',
     preorderHeading: 'Pra-tempah',
-    size: 'Saiz',
     subtotal: 'Jumlah kecil',
     delivery: 'Kos penghantaran akan disahkan melalui WhatsApp.',
     leadTime: `Item pra-tempah dibuat mengikut tempahan — tempoh ${PREORDER_LEAD_TIME.ms}.`,
@@ -32,8 +30,10 @@ function photoLine(imageUrl: string): string[] {
   return imageUrl.trim() ? [`  ${imageUrl.trim()}`] : [];
 }
 
-function sizeSuffix(label: string | null, lang: Lang): string {
-  return label ? ` (${COPY[lang].size}: ${label})` : '';
+/** " (Size: Medium)" for a ready-stock bag, or " (Option: Kain Pelikat)" for a pre-order choice. */
+function variantSuffix(line: CartLine, lang: Lang): string {
+  const text = variantText(line, lang);
+  return text ? ` (${text})` : '';
 }
 
 /** Builds the plain-text order message for the given cart lines. Pure. */
@@ -47,7 +47,7 @@ export function buildWhatsAppMessage(lines: CartLine[], lang: Lang): string {
   if (ready.length > 0) {
     out.push(c.readyHeading);
     for (const l of ready) {
-      out.push(`• [${l.code}] ${l.name}${sizeSuffix(l.sizeLabel, lang)} — ${formatMyr(l.unitPriceMyr)}`);
+      out.push(`• [${l.code}] ${l.name}${variantSuffix(l, lang)} — ${formatMyr(l.unitPriceMyr)}`);
       out.push(...photoLine(l.imageUrl));
     }
     out.push('');
@@ -57,7 +57,7 @@ export function buildWhatsAppMessage(lines: CartLine[], lang: Lang): string {
     out.push(c.preorderHeading);
     for (const l of preorder) {
       out.push(
-        `• ${l.name}${sizeSuffix(l.sizeLabel, lang)} x${l.quantity} — ${formatMyr(l.unitPriceMyr)}`
+        `• ${l.name}${variantSuffix(l, lang)} x${l.quantity} — ${formatMyr(l.unitPriceMyr)}`
       );
       out.push(...photoLine(l.imageUrl));
     }

@@ -1,10 +1,10 @@
-import type { Product, ProductSize } from '@/lib/products';
+import type { Product, ProductOption } from '@/lib/products';
 import type { ReadyStockItem } from '@/lib/ready-stock';
 
-export const SIZE_SMALL: ProductSize = { id: 'size-s', label: 'Small', priceMyr: null, sortOrder: 0 };
-export const SIZE_LARGE: ProductSize = { id: 'size-l', label: 'Large', priceMyr: 680, sortOrder: 1 };
+export const OPTION_SMALL: ProductOption = { id: 'opt-s', label: 'Small', priceMyr: null, sortOrder: 0 };
+export const OPTION_LARGE: ProductOption = { id: 'opt-l', label: 'Large', priceMyr: 680, sortOrder: 1 };
 
-/** One-size pre-order product. */
+/** Pre-order product with nothing to choose. */
 export const product: Product = {
   id: 'p1',
   name: 'Batik Tote Indigo',
@@ -22,17 +22,30 @@ export const product: Product = {
   ],
   imageUrl: 'https://res.cloudinary.com/demo/image/upload/p1.jpg',
   details: null,
-  sizes: [],
+  options: [],
 };
 
-/** Pre-order product with two sizes; Large costs more. */
+export const OPTION_BATIK: ProductOption = { id: 'opt-batik', label: 'Kain Batik', priceMyr: null, sortOrder: 0 };
+export const OPTION_PELIKAT: ProductOption = { id: 'opt-pelikat', label: 'Kain Pelikat', priceMyr: 520, sortOrder: 1 };
+
+/** Pre-order product that varies by material rather than size; Kain Pelikat costs more. */
+export const materialProduct: Product = {
+  ...product,
+  id: 'p6',
+  name: 'Sarung Tote',
+  price: 'RM 480',
+  priceMyr: 480,
+  options: [OPTION_BATIK, OPTION_PELIKAT],
+};
+
+/** Pre-order product with two size options; Large costs more. */
 export const sizedProduct: Product = {
   ...product,
   id: 'p4',
   name: 'Kembara Weekender',
   price: 'RM 620',
   priceMyr: 620,
-  sizes: [SIZE_SMALL, SIZE_LARGE],
+  options: [OPTION_SMALL, OPTION_LARGE],
 };
 
 export const readyItem: ReadyStockItem = {

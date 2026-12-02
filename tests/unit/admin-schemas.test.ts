@@ -177,7 +177,7 @@ describe('ProductInput', () => {
       sortOrder: 0,
       isPublished: false,
       details: null,
-      sizes: [],
+      options: [],
       imageUrls: [IMG],
       cloudinaryPublicIds: [],
     });
@@ -201,10 +201,34 @@ describe('ProductInput', () => {
     }
   );
 
-  it('requires both descriptions', () => {
-    const result = parseInput(ProductInput, { ...validProduct, descriptionMs: '' });
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.fieldErrors.descriptionMs).toMatch(/required/);
+  describe('descriptions', () => {
+    it('accepts a description in only one language and stores the other as null', () => {
+      const onlyMs = parseInput(ProductInput, { ...validProduct, descriptionEn: '' });
+      expect(onlyMs.ok && onlyMs.data).toMatchObject({ descriptionEn: null, descriptionMs: 'Melayu' });
+
+      const onlyEn = parseInput(ProductInput, { ...validProduct, descriptionMs: '   ' });
+      expect(onlyEn.ok && onlyEn.data).toMatchObject({ descriptionEn: 'English', descriptionMs: null });
+    });
+
+    it('treats a missing field like a blank one', () => {
+      const { descriptionEn: _en, ...rest } = validProduct;
+      const result = parseInput(ProductInput, rest);
+      expect(result.ok && result.data).toMatchObject({ descriptionEn: null, descriptionMs: 'Melayu' });
+    });
+
+    it('requires at least one description and reports it on the Bahasa Melayu field', () => {
+      for (const blank of [{ descriptionEn: '', descriptionMs: '' }, { descriptionEn: ' ', descriptionMs: '\n' }]) {
+        const result = parseInput(ProductInput, { ...validProduct, ...blank });
+        expect(result.ok).toBe(false);
+        if (!result.ok) expect(result.fieldErrors.descriptionMs).toBe('Add a description in at least one language');
+      }
+    });
+
+    it('still limits each description to 500 characters', () => {
+      const result = parseInput(ProductInput, { ...validProduct, descriptionEn: 'x'.repeat(501) });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.fieldErrors.descriptionEn).toMatch(/500/);
+    });
   });
 
   it('rejects layout values outside the allowed options', () => {
@@ -218,47 +242,67 @@ describe('ProductInput', () => {
     expect(parseInput(ProductInput, { ...validProduct, sortOrder: '2' }).ok).toBe(true);
   });
 
-  describe('sizes', () => {
-    const sizes = (value: unknown) => ({ ...validProduct, sizes: JSON.stringify(value) });
+  describe('options', () => {
+    const options = (value: unknown) => ({ ...validProduct, options: JSON.stringify(value) });
 
-    it('parses sizes with and without a price override', () => {
+    it('parses options with and without a price override', () => {
       const result = parseInput(
         ProductInput,
-        sizes([
+        options([
           { label: 'Small', priceOverrideMyr: null, sortOrder: 0 },
           { id: '00000000-0000-4000-8000-000000000001', label: 'Large', priceOverrideMyr: 680, sortOrder: 1 },
         ])
       );
       expect(result.ok).toBe(true);
       if (result.ok) {
-        expect(result.data.sizes).toHaveLength(2);
-        expect(result.data.sizes[1].priceOverrideMyr).toBe(680);
+        expect(result.data.options).toHaveLength(2);
+        expect(result.data.options[1].priceOverrideMyr).toBe(680);
       }
     });
 
-    it('treats a missing or empty value as one-size', () => {
-      expect(parseInput(ProductInput, { ...validProduct, sizes: '' }).ok).toBe(true);
+    it('treats a missing or empty value as no options', () => {
+      expect(parseInput(ProductInput, { ...validProduct, options: '' }).ok).toBe(true);
       expect(parseInput(ProductInput, validProduct).ok).toBe(true);
     });
 
+    it('accepts material tags as well as sizes', () => {
+      const result = parseInput(
+        ProductInput,
+        options([
+          { label: 'Kain Batik', priceOverrideMyr: null, sortOrder: 0 },
+          { label: 'Kain Pelikat', priceOverrideMyr: 520, sortOrder: 1 },
+        ])
+      );
+      expect(result.ok && result.data.options.map((o) => o.label)).toEqual(['Kain Batik', 'Kain Pelikat']);
+    });
+
+    it('reports blank labels and more than 20 options in terms of options', () => {
+      const blank = parseInput(ProductInput, options([{ label: ' ', priceOverrideMyr: null, sortOrder: 0 }]));
+      expect(!blank.ok && blank.fieldErrors.options).toBe('Option label is required');
+
+      const many = Array.from({ length: 21 }, (_, i) => ({ label: `O${i}`, priceOverrideMyr: null, sortOrder: i }));
+      const tooMany = parseInput(ProductInput, options(many));
+      expect(!tooMany.ok && tooMany.fieldErrors.options).toBe('Use 20 options or fewer');
+    });
+
     it('rejects malformed JSON', () => {
-      const result = parseInput(ProductInput, { ...validProduct, sizes: '{nope' });
+      const result = parseInput(ProductInput, { ...validProduct, options: '{nope' });
       expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.fieldErrors.sizes).toMatch(/invalid/i);
+      if (!result.ok) expect(result.fieldErrors.options).toMatch(/invalid/i);
     });
 
     it('rejects blank labels, negative prices and duplicate labels', () => {
-      expect(parseInput(ProductInput, sizes([{ label: ' ', priceOverrideMyr: null, sortOrder: 0 }])).ok).toBe(false);
-      expect(parseInput(ProductInput, sizes([{ label: 'S', priceOverrideMyr: -1, sortOrder: 0 }])).ok).toBe(false);
+      expect(parseInput(ProductInput, options([{ label: ' ', priceOverrideMyr: null, sortOrder: 0 }])).ok).toBe(false);
+      expect(parseInput(ProductInput, options([{ label: 'S', priceOverrideMyr: -1, sortOrder: 0 }])).ok).toBe(false);
       const dup = parseInput(
         ProductInput,
-        sizes([
+        options([
           { label: 'Small', priceOverrideMyr: null, sortOrder: 0 },
           { label: 'small', priceOverrideMyr: null, sortOrder: 1 },
         ])
       );
       expect(dup.ok).toBe(false);
-      if (!dup.ok) expect(dup.fieldErrors.sizes).toMatch(/different/);
+      if (!dup.ok) expect(dup.fieldErrors.options).toMatch(/different/);
     });
   });
 });

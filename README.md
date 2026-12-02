@@ -4,7 +4,7 @@ Bilingual (EN / BM) store for bags and creative crafts made from batik and kain 
 
 Two ways to buy:
 
-- **Pre-order** (`/pre-order`): designs sewn to order, with optional sizes. Allow 2–4 weeks.
+- **Pre-order** (`/pre-order`): designs sewn to order, with optional choices such as size or material. Allow 2–4 weeks.
 - **Ready Stock** (`/ready-stock`): one-of-a-kind bags, each with its own pattern and code (for example `RS-0042`). A bag disappears from the site as soon as the admin marks it sold.
 
 Every product and bag can have **several photos** (up to 10). The first photo is the cover: it is shown on cards, in the home Showcase, in the cart and in the WhatsApp order message. Detail pages show all photos in a gallery with clickable thumbnails.
@@ -31,15 +31,18 @@ The public storefront uses only these six colours. The admin area also has a `da
 1. Use Node 22+ (required by supabase-js; set by `.nvmrc` / `engines`), then `npm install`.
 2. Copy `.env.example` to `.env.local` and fill it in. Point it at **fatrah-staging** unless you are deliberately working on production. Set `SUPABASE_TARGET=staging`.
 3. Apply the migrations in `supabase/migrations/` to the project (SQL editor or `supabase db push`). Staging first, then prod.
-4. Seed the sample data: `npm run seed` (products everywhere; sizes and sample ready-stock bags on staging only).
+4. Seed the sample data: `npm run seed` (products everywhere; product options and sample ready-stock bags on staging only).
 5. `npm run dev` and open http://localhost:3000.
 
 ## Admin
 
-The admin lives at `/admin` (not linked from the site, not indexed). Content is managed with full create, edit and delete for pre-order products (with sizes) and ready-stock bags.
+The admin lives at `/admin` (not linked from the site, not indexed). Content is managed with full create, edit and delete for pre-order products (with options) and ready-stock bags.
 
 **Photos.** Each item has a photo manager: paste several links (one per line) or upload several files to Cloudinary, preview them, reorder them with the arrows, make any photo the cover, and remove photos. Up to 10 photos, JPG/PNG/WebP up to 8 MB each. A link can only be added once per item. Uploaded files are deleted from Cloudinary when removed and saved, or when the item is deleted.
 
+**Options.** A pre-order product can have options: any choices the customer picks from, such as sizes (S, M, L) or materials (Kain Batik, Kain Pelikat), each with an optional price of its own. The product page shows them as **Option** (**Pilihan** in BM) and the WhatsApp message names the choice, for example `(Option: Kain Pelikat)`. Ready-stock bags are one-of-a-kind and keep a single **Size** field.
+
+**Descriptions.** Each product has a Bahasa Melayu and an English description (at least one is required; bags may have none). Visitors see the one for the language they selected, and the other language when one is blank.
 Set up the first admin **in each Supabase project** (staging and prod):
 
 1. In the Supabase dashboard, Authentication → Providers → Email: turn **off** "Allow new users to sign up".
@@ -59,7 +62,7 @@ Only users on the `admin_users` list can write; every write is enforced by row-l
 | `npm run test:unit` | Vitest unit tests (offline) |
 | `npm run test:integration` | Vitest integration tests against **fatrah-staging** (needs `SUPABASE_TARGET=staging`) |
 | `npm run test:e2e` | Playwright end-to-end tests (`PLAYWRIGHT_BASE_URL` selects the target) |
-| `npm run seed` | Seed products (and, on staging, sizes and sample bags). Needs the service-role key and `SUPABASE_TARGET` |
+| `npm run seed` | Seed products (and, on staging, options and sample bags). Needs the service-role key and `SUPABASE_TARGET` |
 
 ## CI/CD & Deployment
 

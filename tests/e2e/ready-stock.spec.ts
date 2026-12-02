@@ -97,31 +97,61 @@ test.describe('ready stock', () => {
   });
 });
 
-test.describe('sizes on pre-order products', () => {
-  test('a product with sizes needs a size; a one-size product does not', async ({ page }) => {
+test.describe('options on pre-order products', () => {
+  test('a product with options needs one chosen; a product without options does not', async ({ page }) => {
     await page.goto('/pre-order');
     const hrefs = await page.locator('a[href^="/products/"]').evaluateAll((els) =>
       els.map((e) => e.getAttribute('href') as string)
     );
     test.skip(hrefs.length === 0, 'No products rendered');
 
-    let sawSized = false;
-    let sawOneSize = false;
+    let sawOptions = false;
+    let sawPlain = false;
     for (const href of hrefs) {
       await page.goto(href);
-      const hasSizes = (await page.getByRole('radio').count()) > 0;
+      const hasOptions = (await page.getByRole('radio').count()) > 0;
       const add = page.getByRole('button', { name: '+ Add to Cart' });
-      if (hasSizes) {
-        sawSized = true;
+      if (hasOptions) {
+        sawOptions = true;
+        // The selector is labelled Option, and its radiogroup is named by that label.
+        await expect(page.getByRole('radiogroup', { name: 'Option' })).toBeVisible();
         await expect(add).toBeDisabled();
-        await expect(page.getByRole('status')).toContainText('Please choose a size.');
+        await expect(page.getByRole('status')).toContainText('Please choose an option.');
         await page.getByRole('radio').first().click();
         await expect(add).toBeEnabled();
       } else {
-        sawOneSize = true;
+        sawPlain = true;
+        await expect(page.getByRole('radiogroup')).toHaveCount(0);
         await expect(add).toBeEnabled();
       }
     }
-    test.info().annotations.push({ type: 'coverage', description: `sized=${sawSized} oneSize=${sawOneSize}` });
+    test.info().annotations.push({ type: 'coverage', description: `options=${sawOptions} plain=${sawPlain}` });
+  });
+  test('material options are chosen, priced and labelled in both languages', async ({ page }) => {
+    await page.goto('/pre-order');
+    const hrefs = await page.locator('a[href^="/products/"]').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('href') as string)
+    );
+    let found = false;
+    for (const href of hrefs) {
+      await page.goto(href);
+      const pelikat = page.getByRole('radio', { name: /Kain Pelikat/ });
+      if ((await pelikat.count()) === 0) continue;
+      found = true;
+
+      await expect(page.getByRole('radio', { name: /Kain Batik/ })).toBeVisible();
+      await expect(page.getByRole('button', { name: '+ Add to Cart' })).toBeDisabled();
+
+      await pelikat.click();
+      await expect(pelikat).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('product-price')).toHaveText(/^RM\s*\d+/);
+      await expect(page.getByRole('button', { name: '+ Add to Cart' })).toBeEnabled();
+
+      await page.getByRole('button', { name: 'EN / BM' }).click();
+      await expect(page.getByRole('radiogroup', { name: 'Pilihan' })).toBeVisible();
+      await expect(page.getByRole('radio', { name: /Kain Pelikat/ })).toHaveAttribute('aria-checked', 'true');
+      break;
+    }
+    test.skip(!found, 'No product with Kain Batik / Kain Pelikat options in this data set');
   });
 });

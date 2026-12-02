@@ -1,15 +1,18 @@
-import type { Json, ProductRow, ProductSizeRow } from '@/lib/supabase/database.types';
+import type { Json, ProductOptionRow, ProductRow } from '@/lib/supabase/database.types';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { CACHE_TAGS, createCachedFetch } from '@/lib/cached-fetch';
 import { formatMyr } from '@/lib/money';
 import { errorMessage } from '@/lib/log';
 import { resolveImageUrls } from '@/lib/images';
 
-/** A selectable size of a pre-order product. Products with no sizes are one-size. */
-export interface ProductSize {
+/**
+ * A selectable option of a pre-order product: a size (S, M, L), a material (Kain Batik, Kain Pelikat)
+ * or any other choice. Products with no options have nothing to choose.
+ */
+export interface ProductOption {
   id: string;
   label: string;
-  /** Overrides the product price for this size when not null. */
+  /** Overrides the product price for this option when not null. */
   priceMyr: number | null;
   sortOrder: number;
 }
@@ -32,12 +35,12 @@ export interface Product {
   imageUrl: string;
   /** Optional spec list (material, lining, dimensions...). */
   details: Record<string, string> | null;
-  sizes: ProductSize[];
+  options: ProductOption[];
 }
 
-/** Row as returned by `select('*, product_sizes(*)')`. */
-export type ProductRowWithSizes = ProductRow & {
-  product_sizes?: ProductSizeRow[] | null;
+/** Row as returned by `select('*, product_options(*)')`. */
+export type ProductRowWithOptions = ProductRow & {
+  product_options?: ProductOptionRow[] | null;
 };
 
 function parseDetails(value: Json | null | undefined): Record<string, string> | null {
@@ -48,7 +51,7 @@ function parseDetails(value: Json | null | undefined): Record<string, string> | 
   return entries.length > 0 ? Object.fromEntries(entries) : null;
 }
 
-export function mapSizeRow(row: ProductSizeRow): ProductSize {
+export function mapOptionRow(row: ProductOptionRow): ProductOption {
   return {
     id: row.id,
     label: row.label,
@@ -58,18 +61,19 @@ export function mapSizeRow(row: ProductSizeRow): ProductSize {
 }
 
 /** Pure mapping from a snake_case DB row to the camelCase Product. No I/O, no mutation. */
-export function mapRowToProduct(row: ProductRowWithSizes): Product {
+export function mapRowToProduct(row: ProductRowWithOptions): Product {
   const priceMyr = Number(row.price_myr);
   const imageUrls = resolveImageUrls(row);
-  const sizes = (row.product_sizes ?? [])
-    .filter((s) => s.is_active)
-    .map(mapSizeRow)
+  const options = (row.product_options ?? [])
+    .filter((o) => o.is_active)
+    .map(mapOptionRow)
     .sort((a, b) => a.sortOrder - b.sortOrder || a.label.localeCompare(b.label));
   return {
     id: row.id,
     name: row.name,
-    descriptionEn: row.description_en,
-    descriptionMs: row.description_ms,
+    // Either language may be missing; '' means "not provided" (see pickLocalized).
+    descriptionEn: row.description_en ?? '',
+    descriptionMs: row.description_ms ?? '',
     price: formatMyr(priceMyr),
     priceMyr,
     bg: row.bg,
@@ -78,7 +82,7 @@ export function mapRowToProduct(row: ProductRowWithSizes): Product {
     imageUrls,
     imageUrl: imageUrls[0] ?? '',
     details: parseDetails(row.details),
-    sizes,
+    options,
   };
 }
 
@@ -99,14 +103,14 @@ export async function fetchProducts(): Promise<Product[]> {
     const supabase = createAnonClient({ fetch: cachedFetch });
     const { data, error } = await supabase
       .from('products')
-      .select('*, product_sizes(*)')
+      .select('*, product_options(*)')
       .order('sort_order', { ascending: true })
       .order('id', { ascending: true });
     if (error) {
       logError('fetchProducts failed', error);
       return [];
     }
-    return ((data ?? []) as ProductRowWithSizes[]).map(mapRowToProduct);
+    return ((data ?? []) as ProductRowWithOptions[]).map(mapRowToProduct);
   } catch (err) {
     logError('fetchProducts failed', err);
     return [];
@@ -121,14 +125,14 @@ export async function fetchProductById(
     const supabase = createAnonClient({ fetch: cachedFetch });
     const { data, error } = await supabase
       .from('products')
-      .select('*, product_sizes(*)')
+      .select('*, product_options(*)')
       .eq('id', id)
       .maybeSingle();
     if (error) {
       logError('fetchProductById failed', error);
       return undefined;
     }
-    return data ? mapRowToProduct(data as ProductRowWithSizes) : undefined;
+    return data ? mapRowToProduct(data as ProductRowWithOptions) : undefined;
   } catch (err) {
     logError('fetchProductById failed', err);
     return undefined;

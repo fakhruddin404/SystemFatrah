@@ -100,8 +100,8 @@ describe.skipIf(!hasEnv)('authenticated users and the admin allowlist', () => {
       .select();
     expect(product.error).not.toBeNull();
 
-    const size = await nonAdmin.from('product_sizes').insert({ product_id: 'p1', label: SENTINEL }).select();
-    expect(size.error).not.toBeNull();
+    const option = await nonAdmin.from('product_options').insert({ product_id: 'p1', label: SENTINEL }).select();
+    expect(option.error).not.toBeNull();
 
     const update = await nonAdmin.from('ready_stock_items').update({ name: SENTINEL }).neq('id', MISSING).select();
     expect(update.error !== null || (update.data ?? []).length === 0).toBe(true);
@@ -275,6 +275,47 @@ describe.skipIf(!hasEnv)('authenticated users and the admin allowlist', () => {
     });
   });
 
+  describe('product descriptions', () => {
+    const base = {
+      name: SENTINEL,
+      price_myr: 1,
+      bg: '#000000',
+      grid_class: 'x',
+      aspect_class: 'x',
+      image_urls: ['https://res.cloudinary.com/rls-test/desc.jpg'],
+    };
+    const createdProductIds: string[] = [];
+
+    afterAll(async () => {
+      if (createdProductIds.length > 0) await service.from('products').delete().in('id', createdProductIds);
+    });
+
+    async function insertProduct(desc: { description_en?: string | null; description_ms?: string | null }) {
+      const id = `rls-desc-${Math.random().toString(36).slice(2, 8)}`;
+      createdProductIds.push(id);
+      return admin.from('products').insert({ id, ...base, ...desc }).select().single();
+    }
+
+    it('accepts a product with a description in only one language', async () => {
+      const onlyMs = await insertProduct({ description_en: null, description_ms: 'Hanya Melayu' });
+      expect(onlyMs.error).toBeNull();
+      expect(onlyMs.data?.description_en).toBeNull();
+
+      const onlyEn = await insertProduct({ description_en: 'English only', description_ms: null });
+      expect(onlyEn.error).toBeNull();
+    });
+
+    it('rejects a product with no description in either language', async () => {
+      expect((await insertProduct({ description_en: null, description_ms: null })).error).not.toBeNull();
+      expect((await insertProduct({ description_en: '  ', description_ms: '' })).error).not.toBeNull();
+    });
+
+    it('rejects clearing the last description of an existing product', async () => {
+      const created = await insertProduct({ description_en: null, description_ms: 'Satu sahaja' });
+      const { error } = await admin.from('products').update({ description_ms: null }).eq('id', created.data!.id);
+      expect(error).not.toBeNull();
+    });
+  });
   it('enforces the table constraints for admins too', async () => {
     const badImage = await admin
       .from('ready_stock_items')

@@ -7,7 +7,7 @@ import { ASPECT_CLASS_OPTIONS, GRID_CLASS_OPTIONS } from '@/lib/admin/schemas';
 import Field, { inputClass } from '@/components/admin/Field';
 import MediaGalleryInput from '@/components/admin/MediaGalleryInput';
 import type { GalleryImage } from '@/lib/admin/gallery';
-import SizesEditor, { type SizeDraft } from '@/components/admin/SizesEditor';
+import OptionsEditor, { type OptionDraft } from '@/components/admin/OptionsEditor';
 import SubmitButton from '@/components/admin/SubmitButton';
 
 export interface ProductFormItem {
@@ -25,7 +25,7 @@ export interface ProductFormItem {
   isPublished: boolean;
   /** One "Label: value" per line. */
   detailsText: string;
-  sizes: SizeDraft[];
+  options: OptionDraft[];
 }
 
 export default function ProductForm({ product }: { product?: ProductFormItem }) {
@@ -59,11 +59,16 @@ export default function ProductForm({ product }: { product?: ProductFormItem }) 
         </Field>
       </div>
 
-      <Field label="Description (English)" htmlFor="descriptionEn" error={errors.descriptionEn}>
-        <textarea id="descriptionEn" name="descriptionEn" rows={3} required maxLength={500} defaultValue={product?.descriptionEn} className={inputClass} />
+      <Field
+        label="Description (Bahasa Melayu)"
+        htmlFor="descriptionMs"
+        hint="Fill in at least one description. If one is blank, visitors see the other language."
+        error={errors.descriptionMs}
+      >
+        <textarea id="descriptionMs" name="descriptionMs" rows={3} maxLength={500} defaultValue={product?.descriptionMs} className={inputClass} />
       </Field>
-      <Field label="Description (Bahasa Melayu)" htmlFor="descriptionMs" error={errors.descriptionMs}>
-        <textarea id="descriptionMs" name="descriptionMs" rows={3} required maxLength={500} defaultValue={product?.descriptionMs} className={inputClass} />
+      <Field label="Description (English)" htmlFor="descriptionEn" error={errors.descriptionEn}>
+        <textarea id="descriptionEn" name="descriptionEn" rows={3} maxLength={500} defaultValue={product?.descriptionEn} className={inputClass} />
       </Field>
 
       <Field label="Price (RM)" htmlFor="priceMyr" hint="For example 480 or 480.50" error={errors.priceMyr}>
@@ -77,7 +82,7 @@ export default function ProductForm({ product }: { product?: ProductFormItem }) 
         />
       </Field>
 
-      <SizesEditor initial={product?.sizes ?? []} error={errors.sizes} />
+      <OptionsEditor initial={product?.options ?? []} error={errors.options} />
 
       <Field
         label="Details"
@@ -141,9 +146,9 @@ export function DeleteProductForm({ id, name }: { id: string; name: string }) {
     <form action={action} className="border-t border-silver pt-6 max-w-2xl">
       <input type="hidden" name="id" value={id} />
       <p className="text-sm text-steel mb-3">
-        Deleting a product also removes its sizes. This cannot be undone. To hide it temporarily, untick “Published”.
+        Deleting a product also removes its options. This cannot be undone. To hide it temporarily, untick “Published”.
       </p>
-      <SubmitButton variant="danger" confirmMessage={`Delete “${name}” and all of its sizes? This cannot be undone.`}>
+      <SubmitButton variant="danger" confirmMessage={`Delete “${name}” and all of its options? This cannot be undone.`}>
         Delete product
       </SubmitButton>
       {state?.error ? <p role="alert" className="mt-2 text-sm text-danger">{state.error}</p> : null}

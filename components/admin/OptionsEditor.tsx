@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { inputClass } from '@/components/admin/Field';
 
-export interface SizeDraft {
+export interface OptionDraft {
   id: string | null;
   label: string;
   /** Empty string means "use the product price". */
@@ -11,22 +11,23 @@ export interface SizeDraft {
 }
 
 let nextKey = 0;
-const newKey = () => `size-${nextKey++}`;
+const newKey = () => `option-${nextKey++}`;
 
 /**
- * Edits a product's sizes. An empty list means the product is sold in one size only.
- * Serialises the rows into a hidden `sizes` field (JSON) read by the Server Action.
+ * Edits a product's options: any choices the customer picks from, such as sizes (S, M, L) or
+ * materials (Kain Batik, Kain Pelikat). An empty list means there is nothing to choose.
+ * Serialises the rows into a hidden `options` field (JSON) read by the Server Action.
  */
-export default function SizesEditor({
+export default function OptionsEditor({
   initial,
   error,
 }: {
-  initial: SizeDraft[];
+  initial: OptionDraft[];
   error?: string;
 }) {
   const [rows, setRows] = useState(() => initial.map((s) => ({ ...s, key: newKey() })));
 
-  const update = (key: string, patch: Partial<SizeDraft>) =>
+  const update = (key: string, patch: Partial<OptionDraft>) =>
     setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   const json = JSON.stringify(
@@ -40,24 +41,24 @@ export default function SizesEditor({
 
   return (
     <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-midnight">Sizes</legend>
+      <legend className="text-sm font-medium text-midnight">Options</legend>
       <p className="text-xs text-steel">
-        Leave empty if this design comes in one size. Add a price only when a size costs different from the product price.
+        Add any choices customers pick from, for example S, M, L or Kain Batik, Kain Pelikat. Leave empty if there is nothing to choose. Add a price only when an option costs different from the product price.
       </p>
-      <input type="hidden" name="sizes" value={json} />
+      <input type="hidden" name="options" value={json} />
 
       {rows.map((row) => (
         <div key={row.key} className="flex flex-wrap items-center gap-3">
           <input
-            aria-label="Size label"
-            placeholder="Small"
+            aria-label="Option label"
+            placeholder="Kain Pelikat"
             value={row.label}
             maxLength={40}
             onChange={(e) => update(row.key, { label: e.target.value })}
             className={`${inputClass} !w-40`}
           />
           <input
-            aria-label="Size price override (RM)"
+            aria-label="Option price override (RM)"
             placeholder="Same as product"
             inputMode="decimal"
             value={row.price}
@@ -79,7 +80,7 @@ export default function SizesEditor({
         onClick={() => setRows((prev) => [...prev, { key: newKey(), id: null, label: '', price: '' }])}
         className="border border-midnight px-4 py-2 text-sm font-medium hover:bg-deep hover:text-mist transition-colors"
       >
-        + Add size
+        + Add option
       </button>
 
       {error ? (

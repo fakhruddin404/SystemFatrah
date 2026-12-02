@@ -118,6 +118,26 @@ test.describe.serial('admin ready-stock lifecycle', () => {
       .not.toContain(bagName);
   });
 
+  test('the product form offers Options and a description in each language, Bahasa Melayu first', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/admin/products/new');
+
+    const ms = page.getByLabel('Description (Bahasa Melayu)');
+    const en = page.getByLabel('Description (English)');
+    await expect(ms).toBeVisible();
+    await expect(en).toBeVisible();
+    expect((await ms.boundingBox())!.y).toBeLessThan((await en.boundingBox())!.y);
+    // Neither description is mandatory on its own: at least one is needed.
+    await expect(ms).not.toHaveAttribute('required', '');
+    await expect(en).not.toHaveAttribute('required', '');
+
+    await expect(page.getByRole('group', { name: 'Options' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Sizes' })).toHaveCount(0);
+    await page.getByRole('button', { name: '+ Add option' }).click();
+    await page.getByLabel('Option label').fill('Kain Pelikat');
+    await page.getByLabel('Option price override (RM)').fill('520');
+    await expect(page.getByLabel('Option label')).toHaveValue('Kain Pelikat');
+  });
   test('delete the bag', async ({ page }) => {
     await signIn(page);
     await page.goto('/admin/ready-stock');

@@ -75,11 +75,16 @@ export default function ReadyStockForm({ item }: { item?: ReadyStockFormItem }) 
         </Field>
       </div>
 
+      <Field
+        label="Description (Bahasa Melayu)"
+        htmlFor="descriptionMs"
+        hint="Optional. If one language is blank, visitors see the other."
+        error={errors.descriptionMs}
+      >
+        <textarea id="descriptionMs" name="descriptionMs" rows={3} maxLength={1000} defaultValue={item?.descriptionMs} className={inputClass} />
+      </Field>
       <Field label="Description (English)" htmlFor="descriptionEn" hint="Optional" error={errors.descriptionEn}>
         <textarea id="descriptionEn" name="descriptionEn" rows={3} maxLength={1000} defaultValue={item?.descriptionEn} className={inputClass} />
-      </Field>
-      <Field label="Description (Bahasa Melayu)" htmlFor="descriptionMs" hint="Optional" error={errors.descriptionMs}>
-        <textarea id="descriptionMs" name="descriptionMs" rows={3} maxLength={1000} defaultValue={item?.descriptionMs} className={inputClass} />
       </Field>
 
       {item ? (

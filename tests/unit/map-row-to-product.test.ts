@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { mapRowToProduct, type ProductRowWithSizes } from '@/lib/products';
-import type { ProductSizeRow } from '@/lib/supabase/database.types';
+import { mapRowToProduct, type ProductRowWithOptions } from '@/lib/products';
+import type { ProductOptionRow } from '@/lib/supabase/database.types';
 
 const A = 'https://res.cloudinary.com/demo/image/upload/a.jpg';
 const B = 'https://res.cloudinary.com/demo/image/upload/b.jpg';
 const C = 'https://example.com/c.png';
 
-function makeRow(overrides: Partial<ProductRowWithSizes> = {}): ProductRowWithSizes {
+function makeRow(overrides: Partial<ProductRowWithOptions> = {}): ProductRowWithOptions {
   return {
     id: 'songket-clutch',
     name: 'Songket Clutch',
@@ -26,12 +26,12 @@ function makeRow(overrides: Partial<ProductRowWithSizes> = {}): ProductRowWithSi
     sort_order: 3,
     created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-02T00:00:00Z',
-    product_sizes: [],
+    product_options: [],
     ...overrides,
   };
 }
 
-function makeSize(overrides: Partial<ProductSizeRow> = {}): ProductSizeRow {
+function makeOption(overrides: Partial<ProductOptionRow> = {}): ProductOptionRow {
   return {
     id: '00000000-0000-4000-8000-000000000001',
     product_id: 'songket-clutch',
@@ -60,8 +60,17 @@ describe('mapRowToProduct', () => {
       imageUrls: [A],
       imageUrl: A,
       details: null,
-      sizes: [],
+      options: [],
     });
+  });
+
+  it('maps a missing description to an empty string', () => {
+    const onlyMs = mapRowToProduct(makeRow({ description_en: null }));
+    expect(onlyMs.descriptionEn).toBe('');
+    expect(onlyMs.descriptionMs).toBe('Penerangan Bahasa Melayu');
+    const onlyEn = mapRowToProduct(makeRow({ description_ms: null }));
+    expect(onlyEn.descriptionEn).toBe('English description');
+    expect(onlyEn.descriptionMs).toBe('');
   });
 
   it('derives the display price from price_myr, ignoring the legacy price text', () => {
@@ -99,7 +108,7 @@ describe('mapRowToProduct', () => {
     it('falls back to the legacy image_url when image_urls is empty or missing', () => {
       expect(mapRowToProduct(makeRow({ image_urls: [], image_url: B })).imageUrls).toEqual([B]);
       const old = makeRow({ image_url: C });
-      delete (old as Partial<ProductRowWithSizes>).image_urls;
+      delete (old as Partial<ProductRowWithOptions>).image_urls;
       const result = mapRowToProduct(old);
       expect(result.imageUrls).toEqual([C]);
       expect(result.imageUrl).toBe(C);
@@ -118,28 +127,28 @@ describe('mapRowToProduct', () => {
     });
   });
 
-  describe('sizes', () => {
-    it('returns no sizes for a one-size product', () => {
-      expect(mapRowToProduct(makeRow({ product_sizes: null })).sizes).toEqual([]);
-      expect(mapRowToProduct(makeRow({ product_sizes: undefined })).sizes).toEqual([]);
+  describe('options', () => {
+    it('returns no options for a product with nothing to choose', () => {
+      expect(mapRowToProduct(makeRow({ product_options: null })).options).toEqual([]);
+      expect(mapRowToProduct(makeRow({ product_options: undefined })).options).toEqual([]);
     });
 
     it('maps, sorts by sort_order then label, and keeps null overrides', () => {
-      const sizes = [
-        makeSize({ id: 'c', label: 'Large', sort_order: 2, price_override_myr: 680 }),
-        makeSize({ id: 'b', label: 'Medium', sort_order: 1 }),
-        makeSize({ id: 'a2', label: 'Beta', sort_order: 0 }),
-        makeSize({ id: 'a1', label: 'Alpha', sort_order: 0 }),
+      const options = [
+        makeOption({ id: 'c', label: 'Large', sort_order: 2, price_override_myr: 680 }),
+        makeOption({ id: 'b', label: 'Medium', sort_order: 1 }),
+        makeOption({ id: 'a2', label: 'Beta', sort_order: 0 }),
+        makeOption({ id: 'a1', label: 'Alpha', sort_order: 0 }),
       ];
-      const result = mapRowToProduct(makeRow({ product_sizes: sizes })).sizes;
+      const result = mapRowToProduct(makeRow({ product_options: options })).options;
       expect(result.map((s) => s.label)).toEqual(['Alpha', 'Beta', 'Medium', 'Large']);
       expect(result.find((s) => s.label === 'Large')?.priceMyr).toBe(680);
       expect(result.find((s) => s.label === 'Medium')?.priceMyr).toBeNull();
     });
 
-    it('drops inactive sizes', () => {
-      const sizes = [makeSize({ label: 'Hidden', is_active: false }), makeSize({ id: 'x', label: 'Shown' })];
-      expect(mapRowToProduct(makeRow({ product_sizes: sizes })).sizes.map((s) => s.label)).toEqual(['Shown']);
+    it('drops inactive options', () => {
+      const options = [makeOption({ label: 'Hidden', is_active: false }), makeOption({ id: 'x', label: 'Shown' })];
+      expect(mapRowToProduct(makeRow({ product_options: options })).options.map((s) => s.label)).toEqual(['Shown']);
     });
   });
 
@@ -155,7 +164,7 @@ describe('mapRowToProduct', () => {
   });
 
   it('does not mutate the input row and returns a new object each call', () => {
-    const row = makeRow({ image_urls: [A, B], product_sizes: [makeSize()] });
+    const row = makeRow({ image_urls: [A, B], product_options: [makeOption()] });
     const snapshot = structuredClone(row);
     Object.freeze(row);
     expect(() => mapRowToProduct(row)).not.toThrow();

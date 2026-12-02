@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { mapRowToProduct, type ProductRowWithSizes } from '@/lib/products';
+import { mapRowToProduct, type ProductRowWithOptions } from '@/lib/products';
 import { formatMyr } from '@/lib/money';
 
 const text = fc.oneof(fc.string(), fc.fullUnicodeString(), fc.constantFrom('', ' ', '\t\n', '  x  ', 'é中😀'));
@@ -19,11 +19,11 @@ const sizeArb = fc.record({
   updated_at: text,
 });
 
-const rowArb: fc.Arbitrary<ProductRowWithSizes> = fc.record({
+const rowArb: fc.Arbitrary<ProductRowWithOptions> = fc.record({
   id: text,
   name: text,
-  description_en: text,
-  description_ms: text,
+  description_en: fc.option(text, { nil: null }),
+  description_ms: fc.option(text, { nil: null }),
   price: fc.option(text, { nil: null }),
   price_myr: priceArb,
   bg: text,
@@ -38,7 +38,7 @@ const rowArb: fc.Arbitrary<ProductRowWithSizes> = fc.record({
   sort_order: fc.integer(),
   created_at: text,
   updated_at: text,
-  product_sizes: fc.array(sizeArb, { maxLength: 6 }),
+  product_options: fc.array(sizeArb, { maxLength: 6 }),
 });
 
 const PRODUCT_KEYS = [
@@ -52,9 +52,9 @@ const PRODUCT_KEYS = [
   'imageUrl',
   'imageUrls',
   'name',
+  'options',
   'price',
   'priceMyr',
-  'sizes',
 ];
 
 describe('Property 1: mapRowToProduct contract stability', () => {
@@ -67,8 +67,8 @@ describe('Property 1: mapRowToProduct contract stability', () => {
         expect(Object.keys(p).sort()).toEqual(PRODUCT_KEYS);
         expect(p.id).toBe(row.id);
         expect(p.name).toBe(row.name);
-        expect(p.descriptionEn).toBe(row.description_en);
-        expect(p.descriptionMs).toBe(row.description_ms);
+        expect(p.descriptionEn).toBe(row.description_en ?? '');
+        expect(p.descriptionMs).toBe(row.description_ms ?? '');
         expect(p.priceMyr).toBe(row.price_myr);
         expect(p.price).toBe(formatMyr(row.price_myr));
         expect(p.bg).toBe(row.bg);
@@ -81,11 +81,11 @@ describe('Property 1: mapRowToProduct contract stability', () => {
         expect(p.imageUrls).toEqual(expected);
         expect(p.imageUrl).toBe(expected[0] ?? '');
 
-        // Sizes: only active ones, ordered by sort_order.
-        const active = (row.product_sizes ?? []).filter((s) => s.is_active);
-        expect(p.sizes).toHaveLength(active.length);
-        for (let i = 1; i < p.sizes.length; i++) {
-          expect(p.sizes[i].sortOrder).toBeGreaterThanOrEqual(p.sizes[i - 1].sortOrder);
+        // Options: only active ones, ordered by sort_order.
+        const active = (row.product_options ?? []).filter((s) => s.is_active);
+        expect(p.options).toHaveLength(active.length);
+        for (let i = 1; i < p.options.length; i++) {
+          expect(p.options[i].sortOrder).toBeGreaterThanOrEqual(p.options[i - 1].sortOrder);
         }
 
         expect(row).toEqual(snapshot);

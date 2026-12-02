@@ -15,7 +15,8 @@
 - **Server Components by default.** Only add `'use client'` when a file uses hooks, state, context, or browser APIs.
 - Public data comes from `lib/products.ts` (pre-order) and `lib/ready-stock.ts`, which use the **anon** Supabase client (`lib/supabase/anon.ts`) with Next.js cache tags and fail soft (return `[]` / `undefined` and log, never throw). Ready-stock reads revalidate every 60 s; admin actions also call `revalidateTag`.
 - **Photos:** `image_urls text[]` (1 to 10 https links, first = cover) and `cloudinary_public_ids text[]` (the uploaded subset) are the source of truth on both `products` and `ready_stock_items`. The legacy `image_url` column is a mirror of `image_urls[0]` kept by a database trigger until `supabase/deferred/…drop_single_image_columns.sql` is applied. Read photos only through `resolveImageUrls` in `lib/images.ts`; mappers expose `imageUrls` (all) and `imageUrl` (the cover).
-- **No service-role key in the deployed runtime.** Admin writes use the signed-in user's JWT (`lib/supabase/server.ts`, `@supabase/ssr`) and are enforced by RLS via the `admin_users` allowlist and `is_admin()`. Server Actions re-check `getAdmin()` and validate input with Zod (`lib/admin/schemas.ts`).
+- **Options:** a pre-order product's choices (sizes, materials, any tag) live in the child table `product_options` (`label`, `sort_order`, optional `price_override_myr`, `is_active`), read as `Product.options` via `select('*, product_options(*)')` and synced by `syncOptions` in the admin Server Action. A cart line stores `optionId` / `optionLabel`; label text for the cart and WhatsApp message comes from `variantText` in `lib/cart-lines.ts` ("Option: X" / "Pilihan: X", and "Size: X" / "Saiz: X" for ready-stock bags, which keep `size_label`).
+- **Descriptions:** `description_en` and `description_ms` are both nullable (a check requires at least one on products); mappers expose them as strings (`''` = not provided). Never print both: use `pickLocalized` (`lib/localized.ts`) or the `LocalizedText` component so the text follows the language toggle and falls back to the other language.- **No service-role key in the deployed runtime.** Admin writes use the signed-in user's JWT (`lib/supabase/server.ts`, `@supabase/ssr`) and are enforced by RLS via the `admin_users` allowlist and `is_admin()`. Server Actions re-check `getAdmin()` and validate input with Zod (`lib/admin/schemas.ts`).
 - Global state uses React Context providers (`LanguageContext`, `CartContext`), each exposing a typed hook (`useLanguage`, `useCart`) that throws if used outside its provider.
 - Cart and message logic is pure and unit tested: `lib/cart-lines.ts`, `lib/whatsapp.ts` (each item's cover link goes on the line below it), `lib/money.ts`, `lib/pricing.ts`.
 - Images: use `components/MediaImage.tsx` (not `next/image` directly). Only `res.cloudinary.com/<NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME>/…` is optimized (`next.config.mjs`, `lib/media.ts`); other https URLs render `unoptimized`.
@@ -62,7 +63,7 @@ npm run typecheck          # tsc --noEmit
 npm run test:unit          # Vitest, offline
 npm run test:integration   # Vitest against fatrah-staging (needs SUPABASE_TARGET=staging)
 npm run test:e2e           # Playwright (PLAYWRIGHT_BASE_URL selects the target)
-npm run seed               # seed products (+ sizes and sample bags on staging)
+npm run seed               # seed products (+ options and sample bags on staging)
 ```
 
 Database changes are SQL files in `supabase/migrations/` (apply to staging first, then prod). Migrations that would break the previous deployment live in `supabase/deferred/` until rollout is verified.

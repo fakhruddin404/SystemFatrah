@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { hasPreorderLine } from '@/lib/cart-lines';
+import { hasPreorderLine, variantText } from '@/lib/cart-lines';
 import { formatMyr } from '@/lib/money';
+import { pickLocalized } from '@/lib/localized';
 import { useWhatsAppCheckout } from '@/hooks/useWhatsAppCheckout';
 import MediaImage from '@/components/MediaImage';
 import StatusBadge from '@/components/StatusBadge';
@@ -94,9 +95,7 @@ export default function CartDrawer() {
                     </div>
                     <p className="font-serif font-medium text-base leading-tight mb-0.5 truncate">{line.name}</p>
                     <p className="text-xs text-steel mb-3">
-                      {line.sizeLabel
-                        ? `${lang === 'en' ? 'Size' : 'Saiz'}: ${line.sizeLabel}`
-                        : lang === 'en' ? line.descriptionEn : line.descriptionMs}
+                      {variantText(line, lang) ?? pickLocalized(line.descriptionEn, line.descriptionMs, lang)}
                     </p>
                     <div className="flex items-center justify-between">
                       {line.kind === 'preorder' ? (

@@ -13,13 +13,13 @@ import PreorderCard from '@/components/PreorderCard';
 import StatusBadge from '@/components/StatusBadge';
 import { LanguageProvider, useLanguage } from '@/context/LanguageContext';
 import { CartProvider, useCart } from '@/context/CartContext';
-import { product, sizedProduct } from './fixtures';
+import { materialProduct, product, sizedProduct } from './fixtures';
 
 function CartProbe() {
   const { items, totalCount, subtotal } = useCart();
   return (
     <div data-testid="probe">
-      {items.map((l) => `${l.key}|${l.sizeLabel ?? '-'}|${l.unitPriceMyr}|${l.quantity}`).join(';')}
+      {items.map((l) => `${l.key}|${l.kind === 'preorder' ? (l.optionLabel ?? '-') : '-'}|${l.unitPriceMyr}|${l.quantity}`).join(';')}
       {` count=${totalCount} subtotal=${subtotal}`}
     </div>
   );
@@ -57,8 +57,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('ProductPurchasePanel: one-size product', () => {
-  it('shows no size selector and lets the customer add straight away', () => {
+describe('ProductPurchasePanel: product with nothing to choose', () => {
+  it('shows no option selector and lets the customer add straight away', () => {
     render(
       <Providers>
         <ProductPurchasePanel product={product} />
@@ -75,7 +75,7 @@ describe('ProductPurchasePanel: one-size product', () => {
   });
 });
 
-describe('ProductPurchasePanel: product with sizes', () => {
+describe('ProductPurchasePanel: product with options', () => {
   function setup() {
     render(
       <Providers>
@@ -86,10 +86,10 @@ describe('ProductPurchasePanel: product with sizes', () => {
     );
   }
 
-  it('requires a size before adding or ordering', () => {
+  it('requires an option before adding or ordering', () => {
     setup();
     expect(screen.getByRole('radiogroup')).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toBe('Please choose a size.');
+    expect(screen.getByRole('status').textContent).toBe('Please choose an option.');
 
     const add = screen.getByRole('button', { name: '+ Add to Cart' }) as HTMLButtonElement;
     const order = screen.getByRole('button', { name: 'Order via WhatsApp' }) as HTMLButtonElement;
@@ -102,7 +102,7 @@ describe('ProductPurchasePanel: product with sizes', () => {
     expect(openSpy).not.toHaveBeenCalled();
   });
 
-  it('shows "From" until a size is chosen, then the size price', () => {
+  it('shows "From" until an option is chosen, then the option price', () => {
     setup();
     expect(screen.getByTestId('product-price').textContent).toBe('From RM 620');
 
@@ -113,7 +113,7 @@ describe('ProductPurchasePanel: product with sizes', () => {
     expect(screen.getByTestId('product-price').textContent).toBe('RM 620');
   });
 
-  it('adds the chosen size at its own price as a separate cart line', () => {
+  it('adds the chosen option at its own price as a separate cart line', () => {
     setup();
     fireEvent.click(screen.getByRole('radio', { name: /Large/ }));
     fireEvent.click(screen.getByLabelText('Increase quantity')); // 2
@@ -123,21 +123,21 @@ describe('ProductPurchasePanel: product with sizes', () => {
     fireEvent.click(screen.getByRole('button', { name: '+ Add to Cart' }));
 
     const probe = screen.getByTestId('probe').textContent ?? '';
-    expect(probe).toContain('po:p4:size-l|Large|680|2');
-    expect(probe).toContain('po:p4:size-s|Small|620|1');
+    expect(probe).toContain('po:p4:opt-l|Large|680|2');
+    expect(probe).toContain('po:p4:opt-s|Small|620|1');
     expect(probe).toContain('subtotal=1980');
   });
 
-  it('sends the size in the WhatsApp message', () => {
+  it('sends the option in the WhatsApp message', () => {
     setup();
     fireEvent.click(screen.getByRole('radio', { name: /Large/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Order via WhatsApp' }));
     expect(openSpy).toHaveBeenCalledTimes(1);
     const text = new URL(openSpy.mock.calls[0][0] as string).searchParams.get('text') ?? '';
-    expect(text).toContain('• Kembara Weekender (Size: Large) x1 — RM 680');
+    expect(text).toContain('• Kembara Weekender (Option: Large) x1 — RM 680');
   });
 
-  it('marks the chosen size as selected for assistive technology', () => {
+  it('marks the chosen option as selected for assistive technology', () => {
     setup();
     const large = screen.getByRole('radio', { name: /Large/ });
     expect(large.getAttribute('aria-checked')).toBe('false');
@@ -145,16 +145,47 @@ describe('ProductPurchasePanel: product with sizes', () => {
     expect(large.getAttribute('aria-checked')).toBe('true');
   });
 
-  it('translates the size prompt', () => {
+  it('labels the selector Option and translates the prompt to Pilihan', () => {
     setup();
+    expect(screen.getByText('Option')).toBeTruthy();
+    expect(screen.getByRole('radiogroup').getAttribute('aria-labelledby')).toBe('option-label');
     fireEvent.click(screen.getByText('toggle-lang'));
-    expect(screen.getByRole('status').textContent).toBe('Sila pilih saiz.');
-    expect(screen.getByText('Saiz')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('Sila pilih pilihan.');
+    expect(screen.getByText('Pilihan')).toBeTruthy();
+    expect(screen.queryByText('Saiz')).toBeNull();
   });
 });
 
+describe('ProductPurchasePanel: material options', () => {
+  function setup() {
+    render(
+      <Providers>
+        <LangToggle />
+        <ProductPurchasePanel product={materialProduct} />
+        <CartProbe />
+      </Providers>
+    );
+  }
+
+  it('offers materials in the same selector and sends the choice to WhatsApp in both languages', () => {
+    setup();
+    expect(screen.getByText('Option')).toBeTruthy();
+    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Kain Batik', 'Kain PelikatRM 520']);
+
+    fireEvent.click(screen.getByRole('radio', { name: /Kain Pelikat/ }));
+    expect(screen.getByTestId('product-price').textContent).toBe('RM 520');
+    fireEvent.click(screen.getByRole('button', { name: 'Order via WhatsApp' }));
+    const en = new URL(openSpy.mock.calls[0][0] as string).searchParams.get('text') ?? '';
+    expect(en).toContain('• Sarung Tote (Option: Kain Pelikat) x1 — RM 520');
+
+    fireEvent.click(screen.getByText('toggle-lang'));
+    fireEvent.click(screen.getByRole('button', { name: 'Pesan via WhatsApp' }));
+    const ms = new URL(openSpy.mock.calls[1][0] as string).searchParams.get('text') ?? '';
+    expect(ms).toContain('• Sarung Tote (Pilihan: Kain Pelikat) x1 — RM 520');
+  });
+});
 describe('PreorderCard', () => {
-  it('offers quick add for one-size products only', () => {
+  it('offers quick add only for products with nothing to choose', () => {
     render(
       <Providers>
         <PreorderCard product={product} />
@@ -177,7 +208,7 @@ describe('PreorderCard', () => {
     expect(container.querySelector('[data-variant="preorder"]')).not.toBeNull();
   });
 
-  it('shows "From" pricing when sizes differ', () => {
+  it('shows "From" pricing when options differ', () => {
     render(
       <Providers>
         <PreorderCard product={sizedProduct} />

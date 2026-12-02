@@ -7,8 +7,8 @@ import {
 } from '@/lib/ready-stock';
 
 /**
- * Read-only integration tests for ready stock and sizes, run against fatrah-staging.
- * Requires the ready_stock_items and pricing/sizes migrations to be applied.
+ * Read-only integration tests for ready stock and product options, run against fatrah-staging.
+ * Requires the ready_stock_items and pricing and options migrations (20261109000100, 20261115000100) to be applied.
  *
  * Sold bags must be invisible to the public: RLS only exposes status = 'available'.
  */
@@ -66,8 +66,8 @@ describe.skipIf(!hasEnv)('ready stock data access (Supabase)', () => {
     expect(await fetchAvailableIds([])).toEqual([]);
   });
 
-  it('anon can read product sizes', async () => {
-    const { error } = await createAnonClient().from('product_sizes').select('id, product_id, label');
+  it('anon can read product options', async () => {
+    const { error } = await createAnonClient().from('product_options').select('id, product_id, label');
     expect(error).toBeNull();
   });
 });
@@ -108,18 +108,18 @@ describe.skipIf(!hasEnv)('anon writes are denied on new tables', () => {
     expect((await fetchReadyStock()).map((i) => i.id).sort()).toEqual(items.map((i) => i.id).sort());
   });
 
-  it('cannot write product sizes', async () => {
+  it('cannot write product options', async () => {
     const anon = createAnonClient();
     const insert = await anon
-      .from('product_sizes')
+      .from('product_options')
       .insert({ product_id: 'p1', label: 'RLS-TEST-SENTINEL' })
       .select();
     expect(insert.error).not.toBeNull();
 
-    const update = await anon.from('product_sizes').update({ label: 'RLS-TEST-SENTINEL' }).eq('product_id', 'p1').select();
+    const update = await anon.from('product_options').update({ label: 'RLS-TEST-SENTINEL' }).eq('product_id', 'p1').select();
     expect(denied(update)).toBe(true);
 
-    const del = await anon.from('product_sizes').delete().eq('product_id', 'p1').select();
+    const del = await anon.from('product_options').delete().eq('product_id', 'p1').select();
     expect(denied(del)).toBe(true);
   });
 

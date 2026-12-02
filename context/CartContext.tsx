@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useCallback, useMemo } from 'react';
-import type { Product, ProductSize } from '@/lib/products';
+import type { Product, ProductOption } from '@/lib/products';
 import type { ReadyStockItem } from '@/lib/ready-stock';
 import {
   type CartLine,
@@ -15,8 +15,8 @@ import {
 } from '@/lib/cart-lines';
 import { formatMyr } from '@/lib/money';
 
-interface AddPreorderOptions {
-  size?: ProductSize | null;
+interface AddPreorderParams {
+  option?: ProductOption | null;
   quantity?: number;
 }
 
@@ -25,7 +25,7 @@ interface CartContextValue {
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addPreorder: (product: Product, options?: AddPreorderOptions) => void;
+  addPreorder: (product: Product, params?: AddPreorderParams) => void;
   addReadyStock: (item: ReadyStockItem) => void;
   removeItem: (key: string) => void;
   /** Removes several lines at once (e.g. bags that sold while in the cart). */
@@ -47,8 +47,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addPreorder = useCallback((product: Product, options: AddPreorderOptions = {}) => {
-    const line = buildPreorderLine(product, options.size ?? null, options.quantity ?? 1);
+  const addPreorder = useCallback((product: Product, params: AddPreorderParams = {}) => {
+    const line = buildPreorderLine(product, params.option ?? null, params.quantity ?? 1);
     setItems((prev) => addLine(prev, line));
     setIsOpen(true);
   }, []);

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { detailsToText } from '@/lib/admin/schemas';
-import { mapRowToProduct, type ProductRowWithSizes } from '@/lib/products';
+import { mapRowToProduct, type ProductRowWithOptions } from '@/lib/products';
 import ProductForm, { DeleteProductForm } from '@/components/admin/ProductForm';
 import { pairImages } from '@/lib/admin/gallery';
 
@@ -9,12 +9,12 @@ export default async function EditProductPage({ params }: { params: { id: string
   const { supabase } = await requireAdmin();
   const { data } = await supabase
     .from('products')
-    .select('*, product_sizes(*)')
+    .select('*, product_options(*)')
     .eq('id', params.id)
     .maybeSingle();
   if (!data) notFound();
 
-  const row = data as ProductRowWithSizes;
+  const row = data as ProductRowWithOptions;
   const product = mapRowToProduct(row);
 
   return (
@@ -34,10 +34,10 @@ export default async function EditProductPage({ params }: { params: { id: string
           sortOrder: row.sort_order,
           isPublished: row.is_published,
           detailsText: detailsToText(product.details),
-          sizes: product.sizes.map((s) => ({
-            id: s.id,
-            label: s.label,
-            price: s.priceMyr === null ? '' : String(s.priceMyr),
+          options: product.options.map((o) => ({
+            id: o.id,
+            label: o.label,
+            price: o.priceMyr === null ? '' : String(o.priceMyr),
           })),
         }}
       />

@@ -36,9 +36,9 @@ async function openFirstProduct(page: Page): Promise<string> {
   const name = (await page.getByRole('heading', { level: 1 }).first().innerText()).trim();
   expect(name.length).toBeGreaterThan(0);
 
-  // Products with sizes need one chosen before they can be ordered.
-  const sizes = page.getByRole('radio');
-  if ((await sizes.count()) > 0) await sizes.first().click();
+  // Products with options need one chosen before they can be ordered.
+  const options = page.getByRole('radio');
+  if ((await options.count()) > 0) await options.first().click();
   return name;
 }
 
@@ -105,6 +105,32 @@ test.describe('cart and WhatsApp ordering', () => {
     expect(text).toMatch(/RM\s*\d+/);
   });
 
+  test('the chosen option is named in the WhatsApp message in English and Bahasa Melayu', async ({ page }) => {
+    await page.goto('/pre-order');
+    const hrefs = await page.locator('a[href^="/products/"]').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('href') as string)
+    );
+    let label = '';
+    for (const href of hrefs) {
+      await page.goto(href);
+      const radios = page.getByRole('radio');
+      if ((await radios.count()) === 0) continue;
+      const choice = radios.last();
+      label = ((await choice.evaluate((el) => el.childNodes[0]?.textContent ?? '')) as string).trim();
+      await choice.click();
+      break;
+    }
+    test.skip(!label, 'No pre-order product with options in this data set');
+
+    await page.getByRole('button', { name: 'Order via WhatsApp' }).click();
+    expect((await lastOpened(page)).text).toContain(`(Option: ${label})`);
+
+    await page.getByRole('button', { name: 'EN / BM' }).click();
+    await page.getByRole('button', { name: 'Pesan via WhatsApp' }).click();
+    const ms = (await lastOpened(page)).text;
+    expect(ms).toContain(`(Pilihan: ${label})`);
+    expect(ms).not.toContain('(Option:');
+  });
   test('no checkout or payment surface exists', async ({ page }) => {
     await openFirstProduct(page);
     await page.getByRole('button', { name: /Add to Cart/ }).click();

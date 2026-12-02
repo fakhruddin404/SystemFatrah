@@ -3,52 +3,52 @@
 import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useLanguage } from '@/context/LanguageContext';
-import type { Product, ProductSize } from '@/lib/products';
+import type { Product, ProductOption } from '@/lib/products';
 import { buildPreorderLine, unitPriceFor } from '@/lib/cart-lines';
 import { formatMyr } from '@/lib/money';
 import { priceLabel } from '@/lib/pricing';
 import { useWhatsAppCheckout } from '@/hooks/useWhatsAppCheckout';
 import QuantityStepper from '@/components/QuantityStepper';
-import SizeSelector from '@/components/SizeSelector';
+import OptionSelector from '@/components/OptionSelector';
 import WarningIcon from '@/components/WarningIcon';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 
-/** Purchase controls for a pre-order product: price, optional size, quantity, cart and WhatsApp. */
+/** Purchase controls for a pre-order product: price, optional option, quantity, cart and WhatsApp. */
 export default function ProductPurchasePanel({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
-  const [size, setSize] = useState<ProductSize | null>(null);
+  const [option, setOption] = useState<ProductOption | null>(null);
   const { addPreorder } = useCart();
   const { lang } = useLanguage();
   const { checkout } = useWhatsAppCheckout();
 
-  const needsSize = product.sizes.length > 0;
-  const canOrder = !needsSize || size !== null;
-  const unitPrice = unitPriceFor(product, size);
+  const needsOption = product.options.length > 0;
+  const canOrder = !needsOption || option !== null;
+  const unitPrice = unitPriceFor(product, option);
 
   const handleAddToCart = () => {
     if (!canOrder) return;
-    addPreorder(product, { size, quantity: qty });
+    addPreorder(product, { option, quantity: qty });
   };
 
   const handleWhatsApp = () => {
     if (!canOrder) return;
-    void checkout([buildPreorderLine(product, size, qty)]);
+    void checkout([buildPreorderLine(product, option, qty)]);
   };
 
   return (
     <div className="space-y-5">
       <div className="text-2xl font-serif text-midnight" data-testid="product-price">
-        {size || !needsSize ? formatMyr(unitPrice) : priceLabel(product, lang)}
+        {option || !needsOption ? formatMyr(unitPrice) : priceLabel(product, lang)}
       </div>
 
-      {needsSize ? <SizeSelector product={product} selectedId={size?.id ?? null} onSelect={setSize} /> : null}
+      {needsOption ? <OptionSelector product={product} selectedId={option?.id ?? null} onSelect={setOption} /> : null}
 
       <QuantityStepper value={qty} onChange={setQty} />
 
-      {needsSize && !size ? (
+      {needsOption && !option ? (
         <p role="status" className="flex items-center gap-2 text-sm font-semibold text-midnight">
           <WarningIcon className="h-4 w-4 flex-none" />
-          {lang === 'en' ? 'Please choose a size.' : 'Sila pilih saiz.'}
+          {lang === 'en' ? 'Please choose an option.' : 'Sila pilih pilihan.'}
         </p>
       ) : null}
 
