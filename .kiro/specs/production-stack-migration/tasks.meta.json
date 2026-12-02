@@ -62,6 +62,11 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193097407
+      },
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621521400
       }
     ],
     "2.1 Author the products table migration": [
@@ -132,6 +137,11 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193098040
+      },
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621522361
       }
     ],
     "3.1 Implement the service-role client and SeedRowInput validator (seed-only)": [
@@ -219,6 +229,11 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193098798
+      },
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621523391
       }
     ],
     "4.1 Implement the Supabase anon client factory": [
@@ -277,6 +292,11 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193099161
+      },
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621524335
       }
     ],
     "5.1 Repoint page imports to lib/products and remove csv-parser fallback": [
@@ -328,6 +348,11 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193099426
+      },
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621525380
       }
     ],
     "6.1 Write unit tests for WhatsApp message formatting (EN and MS)": [
@@ -352,6 +377,11 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193099704
+      },
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621526191
       }
     ],
     "7.1 Author the GitHub Actions workflow": [
@@ -403,6 +433,11 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193100136
+      },
+      {
+        "executionId": "46f464db-acee-4bfe-9e82-0f17f929d015",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793454052590
       }
     ],
     "7.4 Final checkpoint - Ensure all tests pass": [
@@ -410,6 +445,16 @@
         "executionId": "969c8e49-68c0-4c47-ae7e-2322b3855b9a",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793193100237
+      },
+      {
+        "executionId": "46f464db-acee-4bfe-9e82-0f17f929d015",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793454057494
+      },
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621515709
       }
     ],
     "4.3 Write unit tests for mapRowToProduct": [
@@ -543,6 +588,55 @@
         "executionId": "f7739a7d-7987-45c4-a31e-87f69eb7d746",
         "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
         "timestamp": 1793355209189
+      }
+    ],
+    "7. CI/CD pipeline and deployment wiring": [
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621515800
+      }
+    ],
+    "1. Tooling, dependencies, and test-harness setup": [
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621521492
+      }
+    ],
+    "2. Supabase schema, RLS, and generated types": [
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621522417
+      }
+    ],
+    "3. One-time seed script with validation": [
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621523449
+      }
+    ],
+    "4. Data-access layer replacing csv-parser": [
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621524383
+      }
+    ],
+    "5. Wire pages to the new data layer and configure image host": [
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621525436
+      }
+    ],
+    "6. Preserve-behavior regression and end-to-end tests": [
+      {
+        "executionId": "41da0d67-aa69-4b47-8e1e-18d45027366d",
+        "chatSessionId": "sess_290012ad-bfce-41de-8ca5-d70f18b6c3e7",
+        "timestamp": 1793621526269
       }
     ]
   }

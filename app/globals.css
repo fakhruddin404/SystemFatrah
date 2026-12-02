@@ -2,11 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Fat_Rahz Batik palette. Stored as RGB channels so Tailwind opacity modifiers work
+  (e.g. bg-midnight/60). tailwind.config.ts reads these variables.
+
+  The public storefront uses ONLY the six palette colours (and opacity variants of them).
+  `danger` is reserved for destructive actions and error alerts inside /admin.
+*/
+:root {
+  --color-midnight: 6 20 27; /* #06141B Midnight Navy: primary text, footer, dark bands */
+  --color-deep: 17 33 45; /* #11212D Deep Slate: primary buttons, active states */
+  --color-dusk: 37 55 69; /* #253745 Muted Slate: hover states, secondary dark accents */
+  --color-steel: 74 92 106; /* #4A5C6A Steel Grey: secondary text, muted icons */
+  --color-silver: 155 168 171; /* #9BA8AB Cool Silver: borders, dividers, secondary badges */
+  --color-mist: 204 208 207; /* #CCD0CF Light Mist Grey: page background, card surfaces */
+
+  --color-danger: 143 29 29; /* #8F1D1D admin-only: Delete actions and error alerts */
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-sand text-ink font-sans font-normal leading-relaxed antialiased;
+    @apply bg-mist text-midnight font-sans font-normal leading-relaxed antialiased;
+  }
+  ::selection {
+    @apply bg-deep text-mist;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-deep));
+    outline-offset: 2px;
+  }
+  /* Dark bands (footer, banner, dark heroes) need a light focus ring. */
+  .on-dark :focus-visible {
+    outline-color: rgb(var(--color-mist));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

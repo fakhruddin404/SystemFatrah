@@ -20,7 +20,8 @@ type Pair = { key: string; en: string; ms: string };
 
 // Dictionary keys that are not rendered anywhere on the homepage:
 // `cart` is unused, `productNDesc` were replaced by DB-driven descriptions.
-const UNRENDERED_KEYS = /^(cart|product\d+Desc)$/;
+// `readyNow*` only render when at least one ready-stock bag is available.
+const UNRENDERED_KEYS = /^(cart|readyNow\w*)$/;
 
 function loadDictionaryPairs(): Pair[] {
   const src = readFileSync(join(process.cwd(), 'context', 'LanguageContext.tsx'), 'utf8');
@@ -55,9 +56,14 @@ const CART_ITEM_PAIRS: Pair[] = [
   { key: 'drawer.remove', en: 'Remove', ms: 'Buang' },
   { key: 'drawer.subtotal', en: 'Subtotal', ms: 'Jumlah kecil' },
   {
+    key: 'drawer.delivery',
+    en: 'Delivery fee will be confirmed with you on WhatsApp.',
+    ms: 'Kos penghantaran akan disahkan dengan anda melalui WhatsApp.',
+  },
+  {
     key: 'drawer.leadTime',
-    en: 'Made to order — allow 2–4 weeks for delivery.',
-    ms: 'Dibuat mengikut tempahan — 2–4 minggu untuk penghantaran.',
+    en: 'Pre-order items are made to order — allow 2–4 weeks.',
+    ms: 'Item pra-tempah dibuat mengikut tempahan — tempoh 2–4 minggu.',
   },
   { key: 'drawer.whatsapp', en: 'Order via WhatsApp', ms: 'Pesan via WhatsApp' },
 ];
@@ -125,7 +131,7 @@ test.describe('language toggle', () => {
     const descLocator = page.locator('#collection h3 + div > span:first-child');
     const en = await descLocator.allInnerTexts();
     await toggle(page);
-    await expect(page.getByText('Lihat Semua')).toBeVisible();
+    await expect(page.getByText('Lihat Semua').first()).toBeVisible();
     const ms = await descLocator.allInnerTexts();
 
     expect(ms).toHaveLength(en.length);
@@ -134,10 +140,41 @@ test.describe('language toggle', () => {
     expect(ms.some((d, i) => d !== en[i])).toBe(true);
 
     await toggle(page);
-    await expect(page.getByText('View All')).toBeVisible();
+    await expect(page.getByText('View All').first()).toBeVisible();
     expect(await descLocator.allInnerTexts()).toEqual(en);
   });
 
+  test('product page description and option label follow the selected language', async ({ page }) => {
+    const hrefs = await page.locator('#collection a[href^="/products/"]').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('href') as string)
+    );
+    test.skip(hrefs.length === 0, 'No products rendered (fail-soft state)');
+
+    let checkedOptions = false;
+    for (const href of [...new Set(hrefs)]) {
+      await page.goto(href);
+      const description = page.getByTestId('product-description');
+      await expect(description).toHaveCount(1);
+
+      const hasOptions = (await page.getByRole('radiogroup').count()) > 0;
+      if (hasOptions) {
+        checkedOptions = true;
+        await expect(page.getByRole('radiogroup', { name: 'Option' })).toBeVisible();
+      }
+
+      const en = await description.innerText();
+      await toggle(page);
+      if (hasOptions) {
+        await expect(page.getByRole('radiogroup', { name: 'Pilihan' })).toBeVisible();
+        await expect(page.getByText('Saiz', { exact: true })).toHaveCount(0);
+      }
+      await expect(description).toHaveCount(1);
+      expect((await description.innerText()).trim().length).toBeGreaterThan(0);
+      await toggle(page);
+      await expect(description).toHaveText(en);
+    }
+    test.info().annotations.push({ type: 'coverage', description: `options=${checkedOptions}` });
+  });
   test('cart drawer (empty and with an item) switches language', async ({ page }) => {
     await openCart(page);
     await expectLanguage(page, 'en', HOME_COMPONENT_PAIRS.filter((p) => p.key.startsWith('drawer')));
@@ -148,10 +185,19 @@ test.describe('language toggle', () => {
     await page.getByRole('button', { name: 'Close cart' }).click();
     await expect(page.getByRole('complementary', { name: 'Shopping cart' })).toHaveClass(/translate-x-full/);
 
-    const addButtons = page.getByRole('button', { name: '+ Add to Cart' });
-    test.skip((await addButtons.count()) === 0, 'No products rendered; cannot populate cart');
-    // The button lives in a hover overlay; force the click.
-    await addButtons.first().click({ force: true });
+    // Pre-order cards only: the lead-time note is checked below and applies to pre-order items.
+    // (Cards for products with options have no quick add, so this needs a product without options.)
+    const addButtons = page.locator('#collection').getByRole('button', { name: '+ Add to Cart' });
+    test.skip((await addButtons.count()) === 0, 'No pre-order products without options rendered; cannot populate cart');
+    // The button lives in a hover overlay that only takes clicks on hover-capable devices, so hover the
+    // card first (as a visitor would). Wait for the scroll-reveal animation to finish so it is not moving.
+    const addButton = addButtons.first();
+    const card = addButton.locator("xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' group ')][1]");
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveClass(/!opacity-100/);
+    await page.waitForTimeout(800);
+    await card.hover();
+    await addButton.click();
 
     // addItem opens the drawer itself.
     const drawer = page.getByRole('complementary', { name: 'Shopping cart' });

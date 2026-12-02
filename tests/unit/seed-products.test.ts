@@ -30,8 +30,17 @@ describe('seedProducts', () => {
     expect(rows.map((r) => r.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5']);
     expect(rows[0]).toHaveProperty('description_en');
     expect(rows[0]).toHaveProperty('grid_class');
-    expect(rows[0]).toHaveProperty('image_url');
+    expect(rows[0]).toHaveProperty('image_urls');
+    expect(rows[0].image_urls).toHaveLength(1);
     expect(rows[0]).not.toHaveProperty('descriptionEn');
+  });
+
+  it('stores a missing description as null (p5 is Malay only)', async () => {
+    const upsert = vi.fn(async (rows: unknown[]) => rows.length);
+    await seedProducts(validCsv, upsert);
+    const rows = upsert.mock.calls[0][0] as Record<string, unknown>[];
+    expect(rows[4]).toMatchObject({ id: 'p5', description_en: null, description_ms: 'Indigo tengah malam' });
+    expect(rows[0]).toMatchObject({ description_en: 'Indigo & rust wax-dye' });
   });
 
   it('aborts before any upsert when a middle row (p3) has a bad price', async () => {

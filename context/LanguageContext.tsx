@@ -4,46 +4,51 @@ import { createContext, useContext, useState, ReactNode } from 'react';
 
 type Lang = 'en' | 'ms';
 
+// Every entry must stay a plain `{ en: '...', ms: '...' }` literal: the language-toggle
+// e2e test reads this file to verify that nothing is left untranslated.
 const dict = {
-  navCollection: { en: 'Collection', ms: 'Koleksi' },
-  navCraft: { en: 'Our Craft', ms: 'Kraf Kami' },
+  navPreorder: { en: 'Pre-order', ms: 'Pra-tempah' },
+  navReadyStock: { en: 'Ready Stock', ms: 'Stok Sedia Ada' },
+  navStory: { en: 'Our Story', ms: 'Kisah Kami' },
   navContact: { en: 'Contact', ms: 'Hubungi' },
   cart: { en: 'Cart', ms: 'Troli' },
 
-  heroEyebrow: { en: 'TERENGGANU BATIK, HANDCRAFTED', ms: 'BATIK TERENGGANU, BUATAN TANGAN' },
-  heroHeadline: { en: 'Batik, carried forward', ms: 'Batik, dibawa ke hadapan' },
+  heroEyebrow: { en: 'BATIK & KAIN PELIKAT, HANDCRAFTED', ms: 'BATIK & KAIN PELIKAT, BUATAN TANGAN' },
+  heroHeadline: { en: 'Heritage batik, sewn for today', ms: 'Batik warisan, dijahit untuk hari ini' },
   heroSubhead: {
-    en: 'Wax-resist patterns drawn by hand and dyed by Terengganu artisans, shaped into bags built for everyday carry.',
-    ms: 'Corak resis-lilin dilukis tangan dan dicelup oleh pengrajin Terengganu, dibentuk menjadi beg untuk penggunaan harian.',
+    en: 'Established in 2014, Fat_Rahz Batik specializes in crafting bags and creative lifestyle goods made from authentic batik and kain pelikat. Each piece blends traditional motifs with artistic flair and modern functionality—resulting in practical, stylish designs rooted in local cultural heritage.',
+    ms: 'Kami merupakan sebuah perniagaan yang bermula pada tahun 2014 dan memfokuskan kepada penghasilan beg dan pelbagai barangan kraf kreatif berasaskan kain batik dan kain pelikat. Setiap produk dihasilkan dengan menggabungkan keunikan corak tradisional, sentuhan seni dan kreativiti moden bagi menghasilkan produk yang menarik, praktikal serta mempunyai identiti warisan budaya tempatan.',
   },
-  heroCta: { en: 'Explore the Collection', ms: 'Lihat Koleksi' },
+  heroCta: { en: 'Browse Pre-order', ms: 'Lihat Pra-tempah' },
+  heroCtaSecondary: { en: 'Shop Ready Stock', ms: 'Beli Stok Sedia Ada' },
 
-  collectionHeading: { en: 'The Collection', ms: 'Koleksi Kami' },
+  preorderHeading: { en: 'Pre-order Collection', ms: 'Koleksi Pra-tempah' },
+  preorderSub: {
+    en: 'Designs we sew to order, in the size you choose.',
+    ms: 'Rekaan yang kami jahit mengikut tempahan, dalam saiz pilihan anda.',
+  },
+  readyNowHeading: { en: 'Ready now', ms: 'Sedia sekarang' },
+  readyNowSub: {
+    en: 'One-of-a-kind bags, each with its own batik pattern.',
+    ms: 'Beg satu-satunya, setiap satu dengan corak batik tersendiri.',
+  },
   viewAll: { en: 'View All', ms: 'Lihat Semua' },
 
-  product1Desc: { en: 'Indigo & rust wax-dye', ms: 'Celupan lilin indigo & karat' },
-  product2Desc: { en: 'Gold-leaf motif', ms: 'Motif daun emas' },
-  product3Desc: { en: 'Coastal wave print', ms: 'Cetakan ombak pantai' },
-  product4Desc: { en: 'Deep maroon dye', ms: 'Celupan merah marun pekat' },
-  product5Desc: { en: 'Midnight indigo', ms: 'Indigo tengah malam' },
-
   bannerQuote: {
-    en: '"Every wax line is drawn by hand — no two bags are ever quite alike."',
-    ms: '"Setiap garisan lilin dilukis dengan tangan — tiada dua beg yang sama."',
+    en: '"Every piece of fabric tells a story, and every handcrafted creation reflects the timeless beauty of our heritage."',
+    ms: '"Setiap helaian kain membawa cerita, dan setiap hasil kraf mencerminkan keindahan warisan kita."',
   },
-  bannerAttribution: { en: 'FATRAH ARTISAN WORKSHOP, TERENGGANU', ms: 'BENGKEL PENGRAJIN FATRAH, TERENGGANU' },
-
+  bannerAttribution: { en: 'Fat_Rahz Batik · Terengganu & Damansara, PJ · Since 2014', ms: 'Fat_Rahz Batik · Terengganu & Damansara, PJ · Sejak 2014' },
   footerBlurb: {
-    en: 'Handcrafted Terengganu batik bags, made slowly by artisans who carry the tradition forward.',
-    ms: 'Beg batik Terengganu buatan tangan, dibuat perlahan-lahan oleh pengrajin yang meneruskan tradisi ini.',
+    en: 'Bags and creative crafts made from batik and kain pelikat. 100% handmade, with care, since 2014.',
+    ms: 'Beg dan kraf kreatif daripada kain batik dan kain pelikat. 100% buatan tangan, dengan teliti, sejak 2014.',
   },
-  footerShop: { en: 'SHOP', ms: 'BELI' },
+  footerShop: { en: 'EXPLORE', ms: 'TEROKA' },
   footerAbout: { en: 'ABOUT', ms: 'TENTANG' },
   footerFollow: { en: 'FOLLOW', ms: 'IKUTI' },
-  footerNewArrivals: { en: 'New Arrivals', ms: 'Ketibaan Baharu' },
-  footerGiftCards: { en: 'Gift Cards', ms: 'Kad Hadiah' },
-  footerCopyright: { en: '© 2026 FATRAH. Handcrafted in Terengganu, Malaysia.', ms: '© 2026 FATRAH. Dibuat tangan di Terengganu, Malaysia.' },
-  footerLeadTime: { en: 'Made to order — allow 2–4 weeks for delivery.', ms: 'Dibuat mengikut tempahan — tempoh 2–4 minggu untuk penghantaran.' },
+  footerCopyright: { en: '© 2026 Fat_Rahz Batik. Based in Terengganu & Damansara, PJ.', ms: '© 2026 Fat_Rahz Batik. Berpusat di Terengganu & Damansara, PJ.' },
+  footerLeadTime: { en: 'Pre-order pieces are made to order — allow 2–4 weeks.', ms: 'Barang pra-tempah dibuat mengikut tempahan — tempoh 2–4 minggu.' },
+  footerDelivery: { en: 'Delivery fee is confirmed with you on WhatsApp.', ms: 'Kos penghantaran disahkan melalui WhatsApp.' },
 } as const;
 
 export type DictKey = keyof typeof dict;
@@ -74,3 +79,6 @@ export function useLanguage() {
   if (!ctx) throw new Error('useLanguage must be used within a LanguageProvider');
   return ctx;
 }
+
+/** Exposed for tests that verify every key has both languages. */
+export const dictionary = dict;

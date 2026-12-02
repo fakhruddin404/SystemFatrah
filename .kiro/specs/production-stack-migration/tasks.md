@@ -8,7 +8,7 @@ Tasks are ordered into seven phases so each phase is independently testable and 
 
 ## Tasks
 
-- [ ] 1. Tooling, dependencies, and test-harness setup
+- [x] 1. Tooling, dependencies, and test-harness setup
   - [x] 1.1 Install and configure runtime and dev dependencies
     - Add `@supabase/supabase-js` (runtime), and dev deps `vitest`, `@testing-library/react`, `@playwright/test`, `zod`, `supabase` CLI, plus `papaparse`/`@types/papaparse` for the seed script
     - Add npm scripts: `test:unit` (vitest run), `test:integration` (vitest run, integration config), `test:e2e` (playwright test), `typecheck` (`tsc --noEmit`), `seed` (run seed script via tsx/ts-node)
@@ -26,10 +26,10 @@ Tasks are ordered into seven phases so each phase is independently testable and 
     - Add `.env.local` to `.gitignore` so real secret values are never committed
     - _Requirements: 9.4, 9.5, 9.6_
 
-  - [ ] 1.4 Checkpoint - Ensure harness and typecheck pass
+  - [x] 1.4 Checkpoint - Ensure harness and typecheck pass
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 2. Supabase schema, RLS, and generated types
+- [x] 2. Supabase schema, RLS, and generated types
   - [x] 2.1 Author the products table migration
     - Create a SQL migration defining `public.products` with columns `id text primary key`, `name`, `description_en`, `description_ms`, `price`, `bg`, `grid_class`, `aspect_class`, `image_url` (all `NOT NULL`), `sort_order integer not null default 0`, `created_at`, `updated_at`
     - Preserve text ids `p1`-`p5` as primary key
@@ -48,10 +48,10 @@ Tasks are ordered into seven phases so each phase is independently testable and 
     - Run `supabase gen types typescript` and commit the generated `Database` type (e.g. `lib/supabase/database.types.ts`); define/export the `ProductRow` snake_case shape used by the data layer and seed script
     - _Requirements: 2.3, 3.1, 4.1_
 
-  - [ ] 2.5 Checkpoint - Verify schema and types compile
+  - [x] 2.5 Checkpoint - Verify schema and types compile
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. One-time seed script with validation
+- [x] 3. One-time seed script with validation
   - [x] 3.1 Implement the service-role client and SeedRowInput validator (seed-only)
     - Create a seed-only service-role client factory that reads `SUPABASE_SERVICE_ROLE_KEY` from `.env.local` and fails loudly (non-zero exit, names the missing var) if absent, before any write
     - Define the Zod `SeedRowInput` schema: non-empty trimmed `id`/`name`/`descriptionEn`/`descriptionMs`/`gridClass`/`aspectClass`; `price` matching `^RM\s?\d+(\.\d{2})?$`; `bg` matching `^#([0-9a-fA-F]{6})$`; `imageUrl` an `https` URL
@@ -75,10 +75,10 @@ Tasks are ordered into seven phases so each phase is independently testable and 
     - User uploads product images in the Cloudinary dashboard, pastes each `res.cloudinary.com` delivery URL into the CSV/source rows, then runs `npm run seed` locally to populate the five `p1`-`p5` rows
     - _Requirements: 1.2, 8.1_
 
-  - [ ] 3.6 Checkpoint - Ensure seed tests pass
+  - [x] 3.6 Checkpoint - Ensure seed tests pass
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Data-access layer replacing csv-parser
+- [x] 4. Data-access layer replacing csv-parser
   - [x] 4.1 Implement the Supabase anon client factory
     - Create `lib/supabase/anon.ts` exporting `createAnonClient(): SupabaseClient<Database>` built from `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY`; throw a clear error naming the missing variable (and return no client) if either is absent
     - _Requirements: 1.3, 9.1, 9.7_
@@ -116,10 +116,10 @@ Tasks are ordered into seven phases so each phase is independently testable and 
     - **Property 2: Read-only anon**
     - **Validates: Requirements 5.2, 5.3, 5.4, 5.5, 14.6**
 
-  - [ ] 4.9 Checkpoint - Ensure data-layer tests pass
+  - [x] 4.9 Checkpoint - Ensure data-layer tests pass
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Wire pages to the new data layer and configure image host
+- [x] 5. Wire pages to the new data layer and configure image host
   - [x] 5.1 Repoint page imports to lib/products and remove csv-parser fallback
     - Update `app/page.tsx` and `app/products/[id]/page.tsx` to import `fetchProducts`/`fetchProductById`/`Product` from `@/lib/products`; keep `generateStaticParams` (one path per id) and `generateMetadata` (per-product title/description); keep `notFound()` when `fetchProductById` returns `undefined`
     - Delete `lib/csv-parser.ts` (and its `GOOGLE_SHEETS_CSV_URL` runtime fetch path and hardcoded fallback) once nothing imports it
@@ -129,10 +129,10 @@ Tasks are ordered into seven phases so each phase is independently testable and 
     - Add `{ protocol: 'https', hostname: 'res.cloudinary.com' }` to `images.remotePatterns` alongside the existing `images.unsplash.com`; confirm products render through `next/image` using the stored delivery URL
     - _Requirements: 8.2, 8.3, 8.4, 8.5_
 
-  - [ ] 5.3 Checkpoint - Verify build and typecheck after wiring
+  - [x] 5.3 Checkpoint - Verify build and typecheck after wiring
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Preserve-behavior regression and end-to-end tests
+- [x] 6. Preserve-behavior regression and end-to-end tests
   - [x] 6.1 Write unit tests for WhatsApp message formatting (EN and MS)
     - Assert the generated `wa.me` URL targets the configured number and the URL-encoded text contains the product name and selected quantity in both English and Malay; assert an empty cart does not open a `wa.me` URL
     - _Requirements: 14.3, 11.1, 11.2, 11.3, 11.5_
@@ -154,10 +154,10 @@ Tasks are ordered into seven phases so each phase is independently testable and 
     - **Property 5: Preserved behavior**
     - **Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.6, 12.1, 12.2, 12.3, 14.7**
 
-  - [ ] 6.6 Checkpoint - Ensure regression and e2e tests pass
+  - [x] 6.6 Checkpoint - Ensure regression and e2e tests pass
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. CI/CD pipeline and deployment wiring
+- [x] 7. CI/CD pipeline and deployment wiring
   - [x] 7.1 Author the GitHub Actions workflow
     - Create a workflow that runs on pull requests: `lint`, `tsc --noEmit` (strict), unit tests, and integration tests; wire integration tests to the separate Supabase test project via repository secrets (anon-only for app reads)
     - Add a job that runs Playwright e2e against the Vercel preview URL once the preview is available
@@ -168,11 +168,11 @@ Tasks are ordered into seven phases so each phase is independently testable and 
     - Add any config files (e.g. lint config) the workflow depends on if missing
     - _Requirements: 13.5, 13.6, 13.7, 9.2, 9.3_
 
-  - [ ] 7.3 **[USER ACTION REQUIRED]** Connect Vercel/GitHub, set env vars, enable branch protection
+  - [x] 7.3 **[USER ACTION REQUIRED]** Connect Vercel/GitHub, set env vars, enable branch protection
     - User connects the GitHub repo to Vercel; sets `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` only in Production/Preview/Development (no service-role key in any Vercel env); points Preview at the separate Supabase project/branch; enables branch protection requiring the CI checks to pass before merge
     - _Requirements: 13.1, 13.3, 13.5, 13.6, 13.7, 9.1, 9.2_
 
-  - [ ] 7.4 Final checkpoint - Ensure all tests pass
+  - [x] 7.4 Final checkpoint - Ensure all tests pass
     - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
