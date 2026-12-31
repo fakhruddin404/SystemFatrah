@@ -35,7 +35,7 @@ export default function OptionSelector({
               role="radio"
               aria-checked={selected}
               onClick={() => onSelect(option)}
-              className={`min-w-[64px] break-words px-4 py-2.5 text-sm font-medium border transition-colors ${
+              className={`min-h-[44px] min-w-[64px] break-words px-4 py-2.5 text-sm font-medium border transition-colors ${
                 selected
                   ? 'bg-deep text-mist border-deep'
                   : 'bg-transparent text-midnight border-steel hover:border-silver'

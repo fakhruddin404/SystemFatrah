@@ -41,6 +41,7 @@ export default function ImageGallery({ images, alt, aspectClass = 'aspect-[4/5]'
   const { lang } = useLanguage();
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const shownIndex = useRef(0);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const count = images.length;
@@ -51,8 +52,11 @@ export default function ImageGallery({ images, alt, aspectClass = 'aspect-[4/5]'
   const next = () => goTo(current + 1);
   const prev = () => goTo(current - 1);
 
-  // Keep the selected thumbnail visible in the strip.
+  // Keep the selected thumbnail visible in the strip. Only when the photo changes: doing it on
+  // load would scroll the whole page down to the thumbnails.
   useEffect(() => {
+    if (shownIndex.current === current) return;
+    shownIndex.current = current;
     const el = thumbRefs.current[current];
     if (multiple && el && typeof el.scrollIntoView === 'function') {
       el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });

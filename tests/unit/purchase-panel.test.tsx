@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 vi.mock('next/image', () => ({
@@ -86,20 +86,59 @@ describe('ProductPurchasePanel: product with options', () => {
     );
   }
 
-  it('requires an option before adding or ordering', () => {
+  it('takes the customer to the options instead of ordering without a choice', () => {
     setup();
     expect(screen.getByRole('radiogroup')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('Please choose an option.');
 
     const add = screen.getByRole('button', { name: '+ Add to Cart' }) as HTMLButtonElement;
     const order = screen.getByRole('button', { name: 'Order via WhatsApp' }) as HTMLButtonElement;
-    expect(add.disabled).toBe(true);
-    expect(order.disabled).toBe(true);
+    const area = screen.getByTestId('option-area');
+    expect(add.disabled).toBe(false);
+    expect(order.disabled).toBe(false);
+    expect(area.dataset.missing).toBe('false');
 
     fireEvent.click(add);
+    expect(area.dataset.missing).toBe('true');
+    expect(screen.getByRole('alert').textContent).toBe('Please choose an option.');
+    expect(document.activeElement).toBe(screen.getAllByRole('radio')[0]);
     fireEvent.click(order);
     expect(screen.getByTestId('probe').textContent).toContain('count=0');
     expect(openSpy).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('radio', { name: /Large/ }));
+    expect(area.dataset.missing).toBe('false');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('makes Add to Cart the solid button and WhatsApp the outlined one', () => {
+    setup();
+    expect(screen.getByRole('button', { name: '+ Add to Cart' }).className).toContain(' bg-deep');
+    expect(screen.getByRole('button', { name: 'Order via WhatsApp' }).className).toContain('bg-transparent');
+  });
+
+  it('shows the sticky bar only while the main button is off screen', () => {
+    let notify: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof notify) {
+          notify = callback;
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    setup();
+    expect(screen.queryByTestId('sticky-buy-bar')).toBeNull();
+    act(() => notify([{ isIntersecting: false }]));
+    const bar = within(screen.getByTestId('sticky-buy-bar'));
+    expect(bar.getByText('From RM 620')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /Large/ }));
+    fireEvent.click(bar.getByRole('button', { name: '+ Add to Cart' }));
+    expect(screen.getByTestId('probe').textContent).toContain('po:p4:opt-l|Large|680|1');
+    act(() => notify([{ isIntersecting: true }]));
+    expect(screen.queryByTestId('sticky-buy-bar')).toBeNull();
   });
 
   it('shows "From" until an option is chosen, then the option price', () => {

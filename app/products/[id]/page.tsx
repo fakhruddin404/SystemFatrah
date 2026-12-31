@@ -46,18 +46,18 @@ export default async function ProductPage({ params }: PageProps) {
       <Header />
       <main className="min-h-screen bg-mist">
         {/* Breadcrumb */}
-        <div className="max-w-[1280px] mx-auto px-6 lg:px-10 pt-8 pb-0">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-10 pt-5 pb-0">
           <nav className="flex items-center gap-2 text-sm text-steel">
-            <Link href="/" className="hover:text-midnight transition-colors">Home</Link>
+            <Link href="/" className="-ml-1 px-1 py-3 hover:text-midnight transition-colors">Home</Link>
             <span>›</span>
-            <Link href="/pre-order" className="hover:text-midnight transition-colors">Pre-order</Link>
+            <Link href="/pre-order" className="py-3 hover:text-midnight transition-colors">Pre-order</Link>
             <span>›</span>
             <span className="text-midnight">{product.name}</span>
           </nav>
         </div>
 
         {/* Product Detail */}
-        <section className="max-w-[1280px] mx-auto px-6 lg:px-10 py-12 lg:py-16">
+        <section className="max-w-[1280px] mx-auto px-6 lg:px-10 pt-5 pb-12 lg:pt-9 lg:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
             {/* Photos: key resets the gallery to the first photo when another item is opened */}
             <div className="lg:sticky lg:top-[104px] lg:self-start">
@@ -71,6 +71,11 @@ export default async function ProductPage({ params }: PageProps) {
               <h1 className="font-serif text-[clamp(32px,4vw,52px)] font-medium leading-[1.1] mb-4">
                 {product.name}
               </h1>
+
+              {/* Client-side actions (price, size, qty, cart, WhatsApp) */}
+              <ProductPurchasePanel product={product} />
+
+              <div className="h-px bg-midnight/80 my-8" />
 
               <LocalizedText
                 en={product.descriptionEn}
@@ -90,12 +95,7 @@ export default async function ProductPage({ params }: PageProps) {
                 </dl>
               ) : null}
 
-              <div className="h-px bg-midnight/80 mb-8" />
-
-              {/* Client-side actions (price, size, qty, cart, WhatsApp) */}
-              <ProductPurchasePanel product={product} />
-
-              <div className="mt-8 p-4 bg-mist border border-silver">
+              <div className="mt-2 p-4 bg-mist border border-silver">
                 <p className="text-sm text-steel leading-relaxed">
                   🕐 Made to order — allow <strong>{PREORDER_LEAD_TIME.en}</strong>. Each bag is 100% handmade with care.
                 </p>
@@ -131,6 +131,8 @@ export default async function ProductPage({ params }: PageProps) {
         )}
       </main>
       <Footer />
+      {/* Room for the sticky buy bar, so it never covers the end of the footer on phones. */}
+      <div aria-hidden="true" className="h-[70px] bg-midnight lg:hidden" />
     </>
   );
 }
