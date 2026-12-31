@@ -115,10 +115,13 @@ test.describe('options on pre-order products', () => {
         sawOptions = true;
         // The selector is labelled Option, and its radiogroup is named by that label.
         await expect(page.getByRole('radiogroup', { name: 'Option' })).toBeVisible();
-        await expect(add).toBeDisabled();
         await expect(page.getByRole('status')).toContainText('Please choose an option.');
+        // Pressing too early points at the options instead of adding anything.
+        await add.click();
+        await expect(page.getByTestId('option-area')).toHaveAttribute('data-missing', 'true');
+        await expect(page.getByRole('radio').first()).toBeFocused();
         await page.getByRole('radio').first().click();
-        await expect(add).toBeEnabled();
+        await expect(page.getByTestId('option-area')).toHaveAttribute('data-missing', 'false');
       } else {
         sawPlain = true;
         await expect(page.getByRole('radiogroup')).toHaveCount(0);

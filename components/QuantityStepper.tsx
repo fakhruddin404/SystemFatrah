@@ -22,7 +22,7 @@ export default function QuantityStepper({
         <button
           type="button"
           onClick={() => onChange(Math.max(min, value - 1))}
-          className="w-10 h-10 flex items-center justify-center text-midnight hover:bg-silver/40 transition-colors text-lg"
+          className="w-11 h-11 flex items-center justify-center text-midnight hover:bg-silver/40 transition-colors text-lg"
           aria-label="Decrease quantity"
         >
           −
@@ -31,7 +31,7 @@ export default function QuantityStepper({
         <button
           type="button"
           onClick={() => onChange(value + 1)}
-          className="w-10 h-10 flex items-center justify-center text-midnight hover:bg-silver/40 transition-colors text-lg"
+          className="w-11 h-11 flex items-center justify-center text-midnight hover:bg-silver/40 transition-colors text-lg"
           aria-label="Increase quantity"
         >
           +
